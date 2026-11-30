@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-11-30T15:42:33",
+  "target_venue": "Pai Tiatrist Hall, Ravindra Bhavan, Margao",
+  "window_months": [
+    "2026-11",
+    "2026-12"
+  ],
+  "total_shows": 7,
+  "shows": [
+    {
+      "title": "Julia",
+      "director": "Inacio Gonsalves",
+      "date": "2026-11-29",
+      "time": "03:15 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "8390828673",
+      "ticket_info": "Tickets available at the counter; Online tickets: Peter 8390828673",
+      "thumbnail": "pipeline/thumbnails/julia.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Bessaum Gorjechem",
+      "director": "Lawry Travasso",
+      "date": "2026-11-29",
+      "time": "07:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "8390828673",
+      "ticket_info": "Tickets available at the counter; Online tickets: Peter 8390828673",
+      "thumbnail": "pipeline/thumbnails/bessaum-gorjechem.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Nachom-ia Kumpasar",
+      "director": null,
+      "date": "2026-12-02",
+      "time": "07:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9122387932",
+      "ticket_info": "Tickets available at Ravindra Bhavan",
+      "thumbnail": "pipeline/thumbnails/nachom-ia-kumpasar.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Thank You Teacher",
+      "director": "Risma Fernandes",
+      "date": "2026-12-06",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "7875318648 / 9545318648",
+      "ticket_info": "3rd Repeat Show; Online tickets contact: 7875318648",
+      "thumbnail": "pipeline/thumbnails/thank-you-teacher.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Tuzo Hat Mhojea Khandar",
+      "director": "Roseferns",
+      "date": "2026-12-06",
+      "time": "07:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9822169696 / 8390078618",
+      "ticket_info": "Tickets available at the counter; Book in advance",
+      "thumbnail": "pipeline/thumbnails/tuzo-hat-mhojea-khandar.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Dev Nidonk Nam",
+      "director": null,
+      "date": "2026-12-07",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "7758944546",
+      "ticket_info": "Booking started; Tickets available at the counter / Online: 7758944546",
+      "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Mon'xachi Axea",
+      "director": "Sally",
+      "date": "2026-12-15",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9049032764 / 9822148953 / 9552666320",
+      "ticket_info": null,
+      "thumbnail": "pipeline/thumbnails/monxachi-axea.jpg",
+      "source": "O Heraldo ePaper 29-11-2026 (thumbnail-800-6b0b315f2e014.jpg)",
+      "category": "tiatr",
+      "verified": true
+    }
+  ]
+}

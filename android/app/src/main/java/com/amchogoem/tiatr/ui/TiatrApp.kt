@@ -1,0 +1,642 @@
+package com.amchogoem.tiatr.ui
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ConfirmationNumber
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.TheaterComedy
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.amchogoem.tiatr.R
+import com.amchogoem.tiatr.data.ScheduleResult
+import com.amchogoem.tiatr.data.TiatrRepository
+import com.amchogoem.tiatr.model.TiatrShow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TiatrApp(
+    isDarkMode: Boolean,
+    onToggleDarkMode: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var result by remember { mutableStateOf<ScheduleResult?>(null) }
+    var isLoading by remember { mutableStateOf(true) }
+    var selectedMonth by remember { mutableStateOf<String?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedShow by remember { mutableStateOf<TiatrShow?>(null) }
+    var showEarlierEnded by remember { mutableStateOf(false) }
+
+    suspend fun loadData() {
+        isLoading = true
+        result = withContext(Dispatchers.IO) {
+            TiatrRepository.fetchSchedule(context)
+        }
+        isLoading = false
+    }
+
+    LaunchedEffect(Unit) {
+        loadData()
+    }
+
+    val schedule = result?.schedule
+    val filteredShows = remember(schedule, selectedMonth, searchQuery) {
+        schedule?.shows.orEmpty().filter { show ->
+            val matchesMonth = selectedMonth == null || show.yearMonth == selectedMonth
+            val q = searchQuery.trim().lowercase()
+            val matchesQuery = q.isEmpty() ||
+                show.title.lowercase().contains(q) ||
+                (show.director?.lowercase()?.contains(q) == true)
+            matchesMonth && matchesQuery
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(id = R.drawable.tiatr_logo),
+                            contentDescription = "Amcho Tiatr Logo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = "Amcho Tiatr",
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = schedule?.targetVenue ?: "Pai Tiatrist Hall, Margao",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { scope.launch { loadData() } }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Refresh from API"
+                        )
+                    }
+                    IconButton(onClick = onToggleDarkMode) {
+                        Icon(
+                            imageVector = if (isDarkMode) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = "Toggle theme"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .background(MaterialTheme.colorScheme.background)
+        ) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                placeholder = { Text("Search tiatr or director...") },
+                leadingIcon = {
+                    Icon(Icons.Rounded.Search, contentDescription = null)
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp)
+            )
+
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = selectedMonth == null,
+                        onClick = { selectedMonth = null },
+                        label = { Text("All (${schedule?.shows?.size ?: 0})") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                }
+                items(schedule?.windowMonths.orEmpty()) { month ->
+                    val count = schedule?.shows?.count { it.yearMonth == month } ?: 0
+                    FilterChip(
+                        selected = selectedMonth == month,
+                        onClick = {
+                            selectedMonth = if (selectedMonth == month) null else month
+                        },
+                        label = { Text("${TiatrRepository.formatMonthChip(month)} ($count)") },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+
+            when {
+                isLoading && schedule == null -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                filteredShows.isEmpty() -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No shows match your filter.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+                else -> {
+                    val primaryShows = filteredShows.filter { show ->
+                        !TiatrRepository.isShowElapsed(show) || TiatrRepository.isTodayOrYesterday(show.date)
+                    }
+                    val earlierEndedShows = filteredShows.filter { show ->
+                        TiatrRepository.isShowElapsed(show) && !TiatrRepository.isTodayOrYesterday(show.date)
+                    }
+
+                    LazyColumn(
+                        contentPadding = PaddingValues(vertical = 4.dp)
+                    ) {
+                        items(primaryShows, key = { "${it.title}_${it.date}_${it.time}" }) { show ->
+                            TiatrListRow(
+                                show = show,
+                                onClick = { selectedShow = show }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 98.dp, end = 16.dp),
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                            )
+                        }
+
+                        if (earlierEndedShows.isNotEmpty()) {
+                            item(key = "earlier_ended_header") {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { showEarlierEnded = !showEarlierEnded }
+                                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "Earlier Ended Shows (${earlierEndedShows.size})",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Icon(
+                                        imageVector = if (showEarlierEnded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                        contentDescription = if (showEarlierEnded) "Collapse" else "Expand",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            if (showEarlierEnded) {
+                                items(earlierEndedShows, key = { "ended_${it.title}_${it.date}_${it.time}" }) { show ->
+                                    TiatrListRow(
+                                        show = show,
+                                        onClick = { selectedShow = show }
+                                    )
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(start = 98.dp, end = 16.dp),
+                                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    selectedShow?.let { show ->
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { selectedShow = null },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {
+            TiatrDetailSheet(
+                show = show,
+                onCall = { phone -> dialPhone(context, phone) },
+                onOpenMaps = { openMaps(context, show.venue) },
+                onShare = { shareShow(context, show) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberAsyncThumbnail(pathOrUrl: String?): Bitmap? {
+    val context = LocalContext.current
+    val state = produceState<Bitmap?>(initialValue = null, key1 = pathOrUrl) {
+        value = withContext(Dispatchers.IO) {
+            TiatrRepository.loadThumbnailBitmap(context, pathOrUrl)
+        }
+    }
+    return state.value
+}
+
+@Composable
+private fun TiatrListRow(
+    show: TiatrShow,
+    onClick: () -> Unit
+) {
+    val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
+    val elapsed = remember(show.date, show.time) { TiatrRepository.isShowElapsed(show) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .alpha(if (elapsed) 0.45f else 1f)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 70.dp, height = 92.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = show.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.TheaterComedy,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+
+            if (elapsed) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "ENDED",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = androidx.compose.ui.graphics.Color.White
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.width(14.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.CalendarMonth,
+                    contentDescription = null,
+                    tint = if (elapsed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = buildString {
+                        append(TiatrRepository.formatDisplayDate(show.date))
+                        if (!show.time.isNullOrBlank()) append(" • ${show.time}")
+                        if (elapsed) append(" (Ended)")
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (elapsed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.secondary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = show.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                if (show.verified) {
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Icon(
+                        imageVector = Icons.Rounded.Verified,
+                        contentDescription = "Verified",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            if (!show.director.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(3.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = show.director,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.ConfirmationNumber,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = show.ticketInfo ?: show.venue,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(6.dp))
+        Icon(
+            imageVector = Icons.Rounded.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun TiatrDetailSheet(
+    show: TiatrShow,
+    onCall: (String) -> Unit,
+    onOpenMaps: () -> Unit,
+    onShare: () -> Unit
+) {
+    val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 28.dp)
+    ) {
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = show.title,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        Text(
+            text = show.title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        if (!show.director.isNullOrBlank()) {
+            Text(
+                text = "Directed by ${show.director}",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.Medium
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        DetailIconRow(Icons.Rounded.Schedule, "Date & Time", "${TiatrRepository.formatDisplayDate(show.date)} • ${show.time ?: "TBA"}")
+        DetailIconRow(Icons.Rounded.LocationOn, "Venue", show.venue)
+        if (!show.ticketInfo.isNullOrBlank()) {
+            DetailIconRow(Icons.Rounded.ConfirmationNumber, "Tickets", show.ticketInfo)
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        show.phoneNumbers().forEach { phone ->
+            Button(
+                onClick = { onCall(phone) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            ) {
+                Icon(Icons.Rounded.Call, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Call for Tickets ($phone)")
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedButton(
+                onClick = onOpenMaps,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Rounded.LocationOn, contentDescription = null)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Maps")
+            }
+            OutlinedButton(
+                onClick = onShare,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Rounded.Share, contentDescription = null)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("Share")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailIconRow(icon: ImageVector, label: String, value: String) {
+    Row(
+        modifier = Modifier.padding(vertical = 5.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+private fun dialPhone(context: Context, phone: String) {
+    val clean = phone.filter { it.isDigit() || it == '+' }
+    context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")))
+}
+
+private fun openMaps(context: Context, venue: String) {
+    val uri = Uri.parse("geo:0,0?q=${Uri.encode(venue)}")
+    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+}
+
+private fun shareShow(context: Context, show: TiatrShow) {
+    val text = buildString {
+        append("${show.title}\n")
+        if (!show.director.isNullOrBlank()) append("Director: ${show.director}\n")
+        append("When: ${TiatrRepository.formatDisplayDate(show.date)}")
+        if (!show.time.isNullOrBlank()) append(" at ${show.time}")
+        append("\nWhere: ${show.venue}\n")
+        if (!show.bookingPhone.isNullOrBlank()) append("Tickets: ${show.bookingPhone}")
+    }
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    context.startActivity(Intent.createChooser(intent, "Share Tiatr Show"))
+}
