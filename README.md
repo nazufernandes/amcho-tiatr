@@ -1,0 +1,14 @@
+# Amcho Tiatr
+
+A community-built Android app for **South Goa *tiatr* lovers** to discover upcoming Konkani *tiatr* shows, timings, venues, and ticket contacts in one place.
+
+## Download the App (Android)
+- **[Download AmchoTiatr.apk (Direct)](https://nazufernandes.github.io/amcho-tiatr/AmchoTiatr.apk)** *(or grab [`docs/AmchoTiatr.apk`](./docs/AmchoTiatr.apk) directly from this repo)*
+- Enable **Install unknown apps** when prompted by Android to install.
+
+## Features
+- **South Goa Venues:** Filter shows across **Pai Tiatrist Hall (Ravindra Bhavan, Margao)**, **G.V.N. Hall (Margao)**, **Ravindra Bhavan (Sanvordem)**, and **Ravindra Bhavan (Vasco)** from the top-bar selector.
+- **2-Month Rolling Schedule:** Browse this month's and next month's shows with **Today (*Aiz*)**, **Tomorrow (*Faleam*)**, and **Ongoing (*Chalu Asa*)** status badges.
+- **Show Reminders:** Tap the bell icon on any upcoming show to get an offline notification **2 hours before curtain**.
+- **High-Res Poster Previews & Quick Actions:** View full *tiatr* posters, tap to **Call for Tickets**, open **Google Maps**, or **Share** with family and friends.
+- **Dark & Light Mode:** Dark Mode by default with persistent theme preference and fast local image caching.
