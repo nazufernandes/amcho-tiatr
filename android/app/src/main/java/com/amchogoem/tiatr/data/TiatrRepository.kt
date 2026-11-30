@@ -14,6 +14,13 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+enum class ShowStatus {
+    UPCOMING,
+    ONGOING,
+    ENDED
+}
 
 data class ScheduleResult(
     val schedule: TiatrSchedule,
@@ -184,10 +191,20 @@ object TiatrRepository {
         }.getOrNull()
     }
 
-    fun isShowElapsed(show: TiatrShow, nowMillis: Long = System.currentTimeMillis()): Boolean {
-        val parsedMillis = parseShowMillis(show) ?: return false
-        return parsedMillis < nowMillis
+    private val TIATR_DURATION_MS = TimeUnit.MINUTES.toMillis(270) // 4h 30m
+
+    fun getShowStatus(show: TiatrShow, nowMillis: Long = System.currentTimeMillis()): ShowStatus {
+        val startMillis = parseShowMillis(show) ?: return ShowStatus.UPCOMING
+        val endMillis = startMillis + TIATR_DURATION_MS
+        return when {
+            nowMillis < startMillis -> ShowStatus.UPCOMING
+            nowMillis <= endMillis -> ShowStatus.ONGOING
+            else -> ShowStatus.ENDED
+        }
     }
+
+    fun isShowElapsed(show: TiatrShow, nowMillis: Long = System.currentTimeMillis()): Boolean =
+        getShowStatus(show, nowMillis) == ShowStatus.ENDED
 
     fun dayBadge(isoDate: String, nowMillis: Long = System.currentTimeMillis()): String? {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)

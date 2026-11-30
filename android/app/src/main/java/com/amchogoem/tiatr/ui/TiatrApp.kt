@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.amchogoem.tiatr.R
 import com.amchogoem.tiatr.data.ScheduleResult
+import com.amchogoem.tiatr.data.ShowStatus
 import com.amchogoem.tiatr.data.TiatrRepository
 import com.amchogoem.tiatr.model.TiatrShow
 import com.amchogoem.tiatr.reminder.ShowReminderWorker
@@ -183,9 +184,14 @@ fun TiatrApp(
 
     val schedule = result?.schedule
     val venueOptions = remember(schedule) {
+        val preferredOrder = listOf("Pai Hall", "GVN Margao", "Sanvordem", "Vasco", "Canacona")
         schedule?.shows.orEmpty()
             .map { it.shortVenueLabel() }
             .distinct()
+            .sortedBy { label ->
+                val idx = preferredOrder.indexOf(label)
+                if (idx >= 0) idx else Int.MAX_VALUE
+            }
     }
 
     val filteredShows = remember(schedule, selectedMonth, selectedVenue, searchQuery) {
@@ -249,13 +255,6 @@ fun TiatrApp(
                                     expanded = venueMenuExpanded,
                                     onDismissRequest = { venueMenuExpanded = false }
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text("All Venues") },
-                                        onClick = {
-                                            selectedVenue = null
-                                            venueMenuExpanded = false
-                                        }
-                                    )
                                     venueOptions.forEach { venueLabel ->
                                         DropdownMenuItem(
                                             text = { Text(venueLabel) },
@@ -265,6 +264,13 @@ fun TiatrApp(
                                             }
                                         )
                                     }
+                                    DropdownMenuItem(
+                                        text = { Text("All Venues") },
+                                        onClick = {
+                                            selectedVenue = null
+                                            venueMenuExpanded = false
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -375,17 +381,21 @@ fun TiatrApp(
                     }
                 }
                 else -> {
-                    val todayOrTomorrow = filteredShows.filter {
-                        TiatrRepository.dayBadge(it.date) != null && !TiatrRepository.isShowElapsed(it)
+                    val ongoingOrTodayTomorrow = filteredShows.filter { show ->
+                        val status = TiatrRepository.getShowStatus(show)
+                        status == ShowStatus.ONGOING ||
+                            (TiatrRepository.dayBadge(show.date) != null && status != ShowStatus.ENDED)
                     }
                     val otherPrimary = filteredShows.filter { show ->
-                        val isRecentOrUpcoming = !TiatrRepository.isShowElapsed(show) ||
+                        val status = TiatrRepository.getShowStatus(show)
+                        val isRecentOrUpcoming = status != ShowStatus.ENDED ||
                             TiatrRepository.isTodayOrYesterday(show.date)
-                        isRecentOrUpcoming && show !in todayOrTomorrow
+                        isRecentOrUpcoming && show !in ongoingOrTodayTomorrow
                     }
-                    val primaryShows = todayOrTomorrow + otherPrimary
+                    val primaryShows = ongoingOrTodayTomorrow + otherPrimary
                     val earlierEndedShows = filteredShows.filter { show ->
-                        TiatrRepository.isShowElapsed(show) && !TiatrRepository.isTodayOrYesterday(show.date)
+                        TiatrRepository.getShowStatus(show) == ShowStatus.ENDED &&
+                            !TiatrRepository.isTodayOrYesterday(show.date)
                     }
 
                     LazyColumn(
@@ -489,8 +499,12 @@ private fun TiatrListRow(
     onClick: () -> Unit
 ) {
     val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
-    val elapsed = remember(show.date, show.time) { TiatrRepository.isShowElapsed(show) }
-    val badge = remember(show.date) { TiatrRepository.dayBadge(show.date) }
+    val status = remember(show.date, show.time) { TiatrRepository.getShowStatus(show) }
+    val elapsed = status == ShowStatus.ENDED
+    val ongoing = status == ShowStatus.ONGOING
+    val badge = remember(show.date, status) {
+        if (ongoing) "Ongoing • Chalu Asa" else TiatrRepository.dayBadge(show.date)
+    }
 
     Row(
         modifier = Modifier
@@ -548,7 +562,7 @@ private fun TiatrListRow(
         Column(modifier = Modifier.weight(1f)) {
             if (badge != null && !elapsed) {
                 Surface(
-                    color = StageGold,
+                    color = if (ongoing) MaterialTheme.colorScheme.primary else StageGold,
                     shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.padding(bottom = 4.dp)
                 ) {
@@ -557,7 +571,7 @@ private fun TiatrListRow(
                         modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1F1600)
+                        color = if (ongoing) MaterialTheme.colorScheme.onPrimary else Color(0xFF1F1600)
                     )
                 }
             }
@@ -663,7 +677,8 @@ private fun TiatrDetailSheet(
     onShare: () -> Unit
 ) {
     val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
-    val elapsed = remember(show.date, show.time) { TiatrRepository.isShowElapsed(show) }
+    val status = remember(show.date, show.time) { TiatrRepository.getShowStatus(show) }
+    val elapsed = status == ShowStatus.ENDED
 
     Column(
         modifier = Modifier
@@ -710,7 +725,7 @@ private fun TiatrDetailSheet(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (!elapsed) {
+        if (status == ShowStatus.UPCOMING) {
             OutlinedButton(
                 onClick = onToggleReminder,
                 modifier = Modifier
@@ -727,16 +742,18 @@ private fun TiatrDetailSheet(
             }
         }
 
-        show.phoneNumbers().forEach { phone ->
-            Button(
-                onClick = { onCall(phone) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-            ) {
-                Icon(Icons.Rounded.Call, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Call for Tickets ($phone)")
+        if (!elapsed) {
+            show.phoneNumbers().forEach { phone ->
+                Button(
+                    onClick = { onCall(phone) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                ) {
+                    Icon(Icons.Rounded.Call, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Call for Tickets ($phone)")
+                }
             }
         }
 
