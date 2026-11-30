@@ -71,12 +71,25 @@ def time_sort_key(time_str: str | None) -> tuple[int, int]:
     return (hour, minute)
 
 
-def is_pai_hall_margao(show: dict[str, Any]) -> bool:
-    """Return True if the show is at Pai Hall / Ravindra Bhavan, Margao."""
+def is_south_goa_venue(show: dict[str, Any]) -> bool:
+    """Return True if the show is at a supported South Goa auditorium."""
     venue = str(show.get("venue") or "").lower()
     return any(
         kw in venue
-        for kw in ("pai hall", "pai tiatrist", "ravindra bhavan, margao", "ravindra bhavan margao")
+        for kw in (
+            "pai hall",
+            "pai tiatrist",
+            "ravindra bhavan, margao",
+            "ravindra bhavan margao",
+            "gvn",
+            "g.v.n",
+            "gomantak vidya",
+            "sanvordem",
+            "curchorem",
+            "vasco",
+            "baina",
+            "canacona",
+        )
     )
 
 
@@ -180,7 +193,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
     for show in candidates:
         if not isinstance(show, dict):
             continue
-        if not is_pai_hall_margao(show):
+        if not is_south_goa_venue(show):
             skipped_venue += 1
             continue
         if not include_non_tiatr and show.get("category") != "tiatr":
@@ -205,7 +218,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
 
     payload = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "target_venue": "Pai Tiatrist Hall, Ravindra Bhavan, Margao",
+        "target_venue": "South Goa Auditoriums",
         "window_months": sorted(allowed_ym),
         "total_shows": len(sorted_shows),
         "shows": sorted_shows,

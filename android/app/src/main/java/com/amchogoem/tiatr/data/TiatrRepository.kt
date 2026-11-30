@@ -167,11 +167,11 @@ object TiatrRepository {
         }.getOrDefault(yyyyMm)
     }
 
-    fun isShowElapsed(show: TiatrShow, nowMillis: Long = System.currentTimeMillis()): Boolean {
+    fun parseShowMillis(show: TiatrShow): Long? {
         val dateStr = show.date.trim()
-        if (dateStr.isEmpty()) return false
+        if (dateStr.isEmpty()) return null
         val timeStr = show.time?.trim()
-        val parsedMillis = runCatching {
+        return runCatching {
             if (!timeStr.isNullOrEmpty()) {
                 val fmt = SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US)
                 fmt.parse("$dateStr $timeStr")?.time
@@ -181,10 +181,52 @@ object TiatrRepository {
         }.getOrNull() ?: runCatching {
             val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
             fmt.parse("$dateStr 23:59")?.time
-        }.getOrNull() ?: return false
+        }.getOrNull()
+    }
 
+    fun isShowElapsed(show: TiatrShow, nowMillis: Long = System.currentTimeMillis()): Boolean {
+        val parsedMillis = parseShowMillis(show) ?: return false
         return parsedMillis < nowMillis
     }
+
+    fun dayBadge(isoDate: String, nowMillis: Long = System.currentTimeMillis()): String? {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
+        val today = fmt.format(cal.time)
+        if (isoDate == today) return "Today • Aiz"
+        cal.add(Calendar.DAY_OF_YEAR, 1)
+        val tomorrow = fmt.format(cal.time)
+        if (isoDate == tomorrow) return "Tomorrow • Faleam"
+        return null
+    }
+
+    fun getDarkMode(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_DARK_MODE, false)
+
+    fun setDarkMode(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_DARK_MODE, enabled)
+            .apply()
+    }
+
+    fun getRemindedKeys(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getStringSet(KEY_REMINDERS, emptySet())
+            .orEmpty()
+            .toSet()
+
+    fun setRemindedKey(context: Context, key: String, reminded: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val updated = prefs.getStringSet(KEY_REMINDERS, emptySet()).orEmpty().toMutableSet()
+        if (reminded) updated.add(key) else updated.remove(key)
+        prefs.edit().putStringSet(KEY_REMINDERS, updated).apply()
+    }
+
+    private const val PREFS_NAME = "amcho_tiatr_prefs"
+    private const val KEY_DARK_MODE = "dark_mode"
+    private const val KEY_REMINDERS = "reminded_shows"
 
     fun isTodayOrYesterday(isoDate: String, nowMillis: Long = System.currentTimeMillis()): Boolean {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)

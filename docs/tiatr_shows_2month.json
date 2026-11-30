@@ -1,12 +1,26 @@
 {
-  "generated_at": "2026-11-30T17:51:05",
-  "target_venue": "Pai Tiatrist Hall, Ravindra Bhavan, Margao",
+  "generated_at": "2026-11-30T18:09:19",
+  "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-11",
     "2026-12"
   ],
-  "total_shows": 8,
+  "total_shows": 13,
   "shows": [
+    {
+      "title": "Dev Nidonk Nam",
+      "director": "Ulhas Tari",
+      "date": "2026-11-27",
+      "time": "07:30 PM",
+      "venue": "G.V.N. Hall, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9890708774",
+      "ticket_info": "Tickets available at G.V.N. counter",
+      "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
+      "source": "O Heraldo ePaper 27-11-2026 (herald_2026-11-27_p15_sports.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
     {
       "title": "Julia",
       "director": "Inacio Gonsalves",
@@ -18,6 +32,20 @@
       "ticket_info": "Tickets available at the counter; Online tickets: Peter 8390828673",
       "thumbnail": "pipeline/thumbnails/julia.jpg",
       "source": "O Heraldo ePaper 22-11-2026 & 29-11-2026",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Nhesonn",
+      "director": null,
+      "date": "2026-11-29",
+      "time": "03:30 PM",
+      "venue": "G.V.N. Hall, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9637410160 / 7058808204",
+      "ticket_info": "5th Repeat Show; Tickets available at hall counter",
+      "thumbnail": null,
+      "source": "O Heraldo ePaper 29-11-2026 (herald_2026-11-29_p14_drama.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -50,6 +78,34 @@
       "verified": true
     },
     {
+      "title": "Public Police Politician",
+      "director": "Comedian Agostinho",
+      "date": "2026-12-05",
+      "time": "03:30 PM",
+      "venue": "G.V.N. Hall, Margao",
+      "taluka": "Salcete",
+      "booking_phone": null,
+      "ticket_info": "Tickets available at the counter",
+      "thumbnail": null,
+      "source": "O Heraldo ePaper 29-11-2026 & 30-11-2026",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Chukloli Avoi",
+      "director": "Creto D'Costa",
+      "date": "2026-12-06",
+      "time": "10:30 AM",
+      "venue": "Ravindra Bhavan, Sanvordem",
+      "taluka": "Sanguem",
+      "booking_phone": "8669097011",
+      "ticket_info": "Releasing at Sanvordem; Contact: 8669097011",
+      "thumbnail": null,
+      "source": "O Heraldo ePaper 15-11-2026 (herald_2026-11-15_p16_drama.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
       "title": "Julia",
       "director": "Inacio Gonsalves",
       "date": "2026-12-06",
@@ -60,6 +116,20 @@
       "ticket_info": "Last & Final Show; Tickets at counter / Online: Peter 8390828673",
       "thumbnail": "pipeline/thumbnails/julia.jpg",
       "source": "O Heraldo ePaper 30-11-2026 (herald_2026-11-30_p13_sports.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Chukloli Avoi",
+      "director": "Creto D'Costa",
+      "date": "2026-12-06",
+      "time": "03:30 PM",
+      "venue": "Ravindra Bhavan, Vasco",
+      "taluka": "Mormugao",
+      "booking_phone": "8669097011",
+      "ticket_info": "Contact: 8669097011",
+      "thumbnail": null,
+      "source": "O Heraldo ePaper 15-11-2026 (herald_2026-11-15_p16_drama.jpg)",
       "category": "tiatr",
       "verified": true
     },

@@ -40,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.amchogoem.tiatr.data.TiatrRepository
 import com.amchogoem.tiatr.ui.TiatrApp
 import com.amchogoem.tiatr.ui.theme.AmchoTiatrTheme
 import com.amchogoem.tiatr.ui.theme.StageGold
@@ -51,7 +52,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var isDarkMode by remember { mutableStateOf(false) }
+            var isDarkMode by remember { mutableStateOf(TiatrRepository.getDarkMode(this)) }
             var showSplash by remember { mutableStateOf(true) }
 
             LaunchedEffect(Unit) {
@@ -70,7 +71,10 @@ class MainActivity : ComponentActivity() {
                     } else {
                         TiatrApp(
                             isDarkMode = isDarkMode,
-                            onToggleDarkMode = { isDarkMode = !isDarkMode }
+                            onToggleDarkMode = {
+                                isDarkMode = !isDarkMode
+                                TiatrRepository.setDarkMode(this@MainActivity, isDarkMode)
+                            }
                         )
                     }
                 }

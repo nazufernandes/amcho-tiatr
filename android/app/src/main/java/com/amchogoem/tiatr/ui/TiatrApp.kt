@@ -1,9 +1,14 @@
 package com.amchogoem.tiatr.ui
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,13 +33,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
@@ -55,6 +61,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -72,6 +80,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -80,10 +89,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.amchogoem.tiatr.R
 import com.amchogoem.tiatr.data.ScheduleResult
 import com.amchogoem.tiatr.data.TiatrRepository
 import com.amchogoem.tiatr.model.TiatrShow
+import com.amchogoem.tiatr.reminder.ShowReminderWorker
+import com.amchogoem.tiatr.ui.theme.StageGold
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,13 +108,62 @@ fun TiatrApp(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     var result by remember { mutableStateOf<ScheduleResult?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var selectedMonth by remember { mutableStateOf<String?>(null) }
+    var selectedVenue by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedShow by remember { mutableStateOf<TiatrShow?>(null) }
     var showEarlierEnded by remember { mutableStateOf(false) }
+    var remindedKeys by remember { mutableStateOf(TiatrRepository.getRemindedKeys(context)) }
+    var pendingReminderShow by remember { mutableStateOf<TiatrShow?>(null) }
+
+    fun toggleReminder(show: TiatrShow) {
+        val key = ShowReminderWorker.uniqueKey(show)
+        val currentlySet = key in remindedKeys
+        if (currentlySet) {
+            ShowReminderWorker.cancel(context, show)
+            TiatrRepository.setRemindedKey(context, key, false)
+            remindedKeys = TiatrRepository.getRemindedKeys(context)
+            scope.launch { snackbarHostState.showSnackbar("Reminder cancelled for ${show.title}") }
+        } else {
+            val scheduled = ShowReminderWorker.schedule(context, show)
+            if (scheduled) {
+                TiatrRepository.setRemindedKey(context, key, true)
+                remindedKeys = TiatrRepository.getRemindedKeys(context)
+                scope.launch { snackbarHostState.showSnackbar("Reminder set 2h before ${show.title}") }
+            }
+        }
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val show = pendingReminderShow
+        pendingReminderShow = null
+        if (granted && show != null) {
+            toggleReminder(show)
+        } else if (!granted) {
+            scope.launch { snackbarHostState.showSnackbar("Enable notifications to set show reminders") }
+        }
+    }
+
+    fun onBellClicked(show: TiatrShow) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPerm = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!hasPerm) {
+                pendingReminderShow = show
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        toggleReminder(show)
+    }
 
     suspend fun loadData() {
         isLoading = true
@@ -117,18 +178,27 @@ fun TiatrApp(
     }
 
     val schedule = result?.schedule
-    val filteredShows = remember(schedule, selectedMonth, searchQuery) {
+    val venueOptions = remember(schedule) {
+        schedule?.shows.orEmpty()
+            .map { it.shortVenueLabel() }
+            .distinct()
+    }
+
+    val filteredShows = remember(schedule, selectedMonth, selectedVenue, searchQuery) {
         schedule?.shows.orEmpty().filter { show ->
             val matchesMonth = selectedMonth == null || show.yearMonth == selectedMonth
+            val matchesVenue = selectedVenue == null || show.shortVenueLabel() == selectedVenue
             val q = searchQuery.trim().lowercase()
             val matchesQuery = q.isEmpty() ||
                 show.title.lowercase().contains(q) ||
-                (show.director?.lowercase()?.contains(q) == true)
-            matchesMonth && matchesQuery
+                (show.director?.lowercase()?.contains(q) == true) ||
+                show.venue.lowercase().contains(q)
+            matchesMonth && matchesVenue && matchesQuery
         }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -148,7 +218,7 @@ fun TiatrApp(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = schedule?.targetVenue ?: "Pai Tiatrist Hall, Margao",
+                                text = schedule?.targetVenue ?: "South Goa Auditoriums",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -189,8 +259,8 @@ fun TiatrApp(
                 onValueChange = { searchQuery = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                placeholder = { Text("Search tiatr or director...") },
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                placeholder = { Text("Search tiatr, director, or hall...") },
                 leadingIcon = {
                     Icon(Icons.Rounded.Search, contentDescription = null)
                 },
@@ -198,6 +268,7 @@ fun TiatrApp(
                 shape = RoundedCornerShape(14.dp)
             )
 
+            // Month Filter Chips
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -229,7 +300,32 @@ fun TiatrApp(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            // Venue Filter Chips
+            if (venueOptions.size > 1) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = selectedVenue == null,
+                            onClick = { selectedVenue = null },
+                            label = { Text("All Venues") }
+                        )
+                    }
+                    items(venueOptions) { venueLabel ->
+                        FilterChip(
+                            selected = selectedVenue == venueLabel,
+                            onClick = {
+                                selectedVenue = if (selectedVenue == venueLabel) null else venueLabel
+                            },
+                            label = { Text(venueLabel) }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
 
             when {
@@ -254,9 +350,15 @@ fun TiatrApp(
                     }
                 }
                 else -> {
-                    val primaryShows = filteredShows.filter { show ->
-                        !TiatrRepository.isShowElapsed(show) || TiatrRepository.isTodayOrYesterday(show.date)
+                    val todayOrTomorrow = filteredShows.filter {
+                        TiatrRepository.dayBadge(it.date) != null && !TiatrRepository.isShowElapsed(it)
                     }
+                    val otherPrimary = filteredShows.filter { show ->
+                        val isRecentOrUpcoming = !TiatrRepository.isShowElapsed(show) ||
+                            TiatrRepository.isTodayOrYesterday(show.date)
+                        isRecentOrUpcoming && show !in todayOrTomorrow
+                    }
+                    val primaryShows = todayOrTomorrow + otherPrimary
                     val earlierEndedShows = filteredShows.filter { show ->
                         TiatrRepository.isShowElapsed(show) && !TiatrRepository.isTodayOrYesterday(show.date)
                     }
@@ -264,9 +366,12 @@ fun TiatrApp(
                     LazyColumn(
                         contentPadding = PaddingValues(vertical = 4.dp)
                     ) {
-                        items(primaryShows, key = { "${it.title}_${it.date}_${it.time}" }) { show ->
+                        items(primaryShows, key = { "${it.title}_${it.date}_${it.time}_${it.venue}" }) { show ->
+                            val isReminded = ShowReminderWorker.uniqueKey(show) in remindedKeys
                             TiatrListRow(
                                 show = show,
+                                isReminded = isReminded,
+                                onToggleReminder = { onBellClicked(show) },
                                 onClick = { selectedShow = show }
                             )
                             HorizontalDivider(
@@ -301,9 +406,11 @@ fun TiatrApp(
                             }
 
                             if (showEarlierEnded) {
-                                items(earlierEndedShows, key = { "ended_${it.title}_${it.date}_${it.time}" }) { show ->
+                                items(earlierEndedShows, key = { "ended_${it.title}_${it.date}_${it.time}_${it.venue}" }) { show ->
                                     TiatrListRow(
                                         show = show,
+                                        isReminded = false,
+                                        onToggleReminder = {},
                                         onClick = { selectedShow = show }
                                     )
                                     HorizontalDivider(
@@ -328,6 +435,8 @@ fun TiatrApp(
         ) {
             TiatrDetailSheet(
                 show = show,
+                isReminded = ShowReminderWorker.uniqueKey(show) in remindedKeys,
+                onToggleReminder = { onBellClicked(show) },
                 onCall = { phone -> dialPhone(context, phone) },
                 onOpenMaps = { openMaps(context, show.venue) },
                 onShare = { shareShow(context, show) }
@@ -350,16 +459,22 @@ private fun rememberAsyncThumbnail(pathOrUrl: String?): Bitmap? {
 @Composable
 private fun TiatrListRow(
     show: TiatrShow,
+    isReminded: Boolean,
+    onToggleReminder: () -> Unit,
     onClick: () -> Unit
 ) {
     val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
     val elapsed = remember(show.date, show.time) { TiatrRepository.isShowElapsed(show) }
+    val badge = remember(show.date) { TiatrRepository.dayBadge(show.date) }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .alpha(if (elapsed) 0.45f else 1f)
+            .background(
+                if (badge != null && !elapsed) StageGold.copy(alpha = 0.08f) else Color.Transparent
+            )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -397,7 +512,7 @@ private fun TiatrListRow(
                         text = "ENDED",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
-                        color = androidx.compose.ui.graphics.Color.White
+                        color = Color.White
                     )
                 }
             }
@@ -406,6 +521,22 @@ private fun TiatrListRow(
         Spacer(modifier = Modifier.width(14.dp))
 
         Column(modifier = Modifier.weight(1f)) {
+            if (badge != null && !elapsed) {
+                Surface(
+                    color = StageGold,
+                    shape = RoundedCornerShape(6.dp),
+                    modifier = Modifier.padding(bottom = 4.dp)
+                ) {
+                    Text(
+                        text = badge,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF1F1600)
+                    )
+                }
+            }
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Rounded.CalendarMonth,
@@ -469,14 +600,14 @@ private fun TiatrListRow(
             Spacer(modifier = Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Rounded.ConfirmationNumber,
+                    imageVector = Icons.Rounded.LocationOn,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = show.ticketInfo ?: show.venue,
+                    text = show.shortVenueLabel(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -485,23 +616,29 @@ private fun TiatrListRow(
             }
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
-        Icon(
-            imageVector = Icons.Rounded.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (!elapsed) {
+            IconButton(onClick = onToggleReminder) {
+                Icon(
+                    imageVector = if (isReminded) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
+                    contentDescription = if (isReminded) "Cancel reminder" else "Remind 2h before",
+                    tint = if (isReminded) StageGold else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun TiatrDetailSheet(
     show: TiatrShow,
+    isReminded: Boolean,
+    onToggleReminder: () -> Unit,
     onCall: (String) -> Unit,
     onOpenMaps: () -> Unit,
     onShare: () -> Unit
 ) {
     val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
+    val elapsed = remember(show.date, show.time) { TiatrRepository.isShowElapsed(show) }
 
     Column(
         modifier = Modifier
@@ -547,6 +684,23 @@ private fun TiatrDetailSheet(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        if (!elapsed) {
+            OutlinedButton(
+                onClick = onToggleReminder,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            ) {
+                Icon(
+                    imageVector = if (isReminded) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationsNone,
+                    contentDescription = null,
+                    tint = if (isReminded) StageGold else MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(if (isReminded) "Reminder Set (Tap to Cancel)" else "Remind Me 2 Hours Before")
+            }
+        }
 
         show.phoneNumbers().forEach { phone ->
             Button(
