@@ -10,6 +10,7 @@ import argparse
 import io
 import re
 import subprocess
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -35,15 +36,16 @@ HEADERS_IMG = {
 DEFAULT_CANDIDATE_PAGES = [14, 16, 13, 15, 12, 17, 11, 18, 10, 19, 20]
 
 
-def is_drama_page(img_bytes: bytes) -> bool:
-    """Crop the top header strip and check via Windows OCR if it says 'drama'."""
+def detect_header_section(img_bytes: bytes) -> str:
+    """Crop the top header strip and return lowercase OCR text."""
     img = Image.open(io.BytesIO(img_bytes))
     w, h = img.size
     header_crop = img.crop((int(w * 0.28), 10, int(w * 0.72), int(h * 0.075)))
     header_crop = header_crop.resize((header_crop.width * 2, header_crop.height * 2), Image.LANCZOS)
 
-    tmp_path = POSTERS_DIR / "_tmp_header.png"
     POSTERS_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=POSTERS_DIR, suffix=".png", delete=False) as tf:
+        tmp_path = Path(tf.name)
     header_crop.save(tmp_path)
 
     try:
@@ -53,13 +55,17 @@ def is_drama_page(img_bytes: bytes) -> bool:
             text=True,
             timeout=15,
         )
-        text = proc.stdout.strip().lower()
-        return "drama" in text
+        return proc.stdout.strip().lower()
     finally:
         tmp_path.unlink(missing_ok=True)
 
 
-def fetch_page_bytes(date_str: str, page: int) -> bytes | None:
+def is_drama_page(img_bytes: bytes) -> bool:
+    """Return True if the top header says 'drama'."""
+    return "drama" in detect_header_section(img_bytes)
+
+
+def fetch_page_payload(date_str: str, page: int) -> tuple[bytes, str] | None:
     url = f"{BASE_URL}/epaper/oheraldo/{date_str}/page/{page}"
     resp = requests.get(url, headers=HEADERS_AJAX, timeout=15)
     if resp.status_code != 200:
@@ -73,23 +79,58 @@ def fetch_page_bytes(date_str: str, page: int) -> bytes | None:
 
     img_resp = requests.get(BASE_URL + m.group(0), headers=HEADERS_IMG, timeout=20)
     img_resp.raise_for_status()
-    return img_resp.content
+    return img_resp.content, ajax1
 
 
-def fetch_drama_page(date_str: str, candidate_pages: list[int]) -> Path | None:
+def download_map_crops(date_str: str, ajax1: str) -> list[Path]:
+    """Download O Heraldo's high-res pre-cropped /uploads/map/... images for this page."""
+    crop_urls = sorted(set(re.findall(r"/uploads/map/[^\"']+\.jpg", ajax1)))
+    if not crop_urls:
+        return []
+
+    crops_dir = POSTERS_DIR / f"crops_{date_str}"
+    crops_dir.mkdir(parents=True, exist_ok=True)
+    saved: list[Path] = []
+    for rel_url in crop_urls:
+        filename = rel_url.rsplit("/", 1)[-1]
+        out_path = crops_dir / filename
+        resp = requests.get(BASE_URL + rel_url, headers=HEADERS_IMG, timeout=20)
+        if resp.status_code == 200:
+            out_path.write_bytes(resp.content)
+            saved.append(out_path)
+    print(f"[{date_str}] Downloaded {len(saved)} high-res pre-cropped ads -> {crops_dir}")
+    return saved
+
+
+def fetch_section_page(
+    date_str: str,
+    candidate_pages: list[int],
+    section: str = "drama",
+    download_crops: bool = False,
+) -> list[Path]:
+    keyword = section.lower().strip()
+    saved: list[Path] = []
     for page in candidate_pages:
-        img_bytes = fetch_page_bytes(date_str, page)
-        if not img_bytes:
+        payload = fetch_page_payload(date_str, page)
+        if not payload:
             continue
-        if is_drama_page(img_bytes):
+        img_bytes, ajax1 = payload
+        header_text = detect_header_section(img_bytes)
+        if keyword in header_text:
             POSTERS_DIR.mkdir(parents=True, exist_ok=True)
-            out_path = POSTERS_DIR / f"herald_{date_str}_p{page}_drama.jpg"
+            out_path = POSTERS_DIR / f"herald_{date_str}_p{page}_{keyword}.jpg"
             out_path.write_bytes(img_bytes)
-            print(f"[{date_str}] Found drama/news on page {page} -> {out_path.name}")
-            return out_path
-        print(f"[{date_str}] Page {page} is not drama/news, skipping.")
-    print(f"[{date_str}] No drama/news page found in {candidate_pages}.")
-    return None
+            print(f"[{date_str}] Found '{keyword}' on page {page} -> {out_path.name}")
+            if download_crops:
+                download_map_crops(date_str, ajax1)
+            saved.append(out_path)
+            if keyword == "drama":
+                return saved
+        else:
+            print(f"[{date_str}] Page {page} ({header_text or 'unknown'}) is not '{keyword}', skipping.")
+    if not saved:
+        print(f"[{date_str}] No '{keyword}' page found in {candidate_pages}.")
+    return saved
 
 
 def main() -> None:
@@ -107,20 +148,33 @@ def main() -> None:
         action="store_true",
         help="Download all specified pages without filtering for drama/news",
     )
+    parser.add_argument(
+        "--section",
+        default="drama",
+        help="Header keyword to match (e.g. 'drama' for Sundays, 'sports' for weekday 'voice of sports')",
+    )
+    parser.add_argument(
+        "--crops",
+        action="store_true",
+        help="Also download O Heraldo's high-res pre-cropped /uploads/map/ images",
+    )
     args = parser.parse_args()
 
     dates = args.dates or [datetime.now().strftime("%Y-%m-%d")]
     for d in dates:
         if args.all:
             for p in args.pages:
-                img_bytes = fetch_page_bytes(d, p)
-                if img_bytes:
+                payload = fetch_page_payload(d, p)
+                if payload:
+                    img_bytes, ajax1 = payload
                     POSTERS_DIR.mkdir(parents=True, exist_ok=True)
                     out_path = POSTERS_DIR / f"herald_{d}_p{p}.jpg"
                     out_path.write_bytes(img_bytes)
                     print(f"[{d} p{p}] Saved {out_path.name}")
+                    if args.crops:
+                        download_map_crops(d, ajax1)
         else:
-            fetch_drama_page(d, args.pages)
+            fetch_section_page(d, args.pages, section=args.section, download_crops=args.crops)
 
 
 if __name__ == "__main__":
