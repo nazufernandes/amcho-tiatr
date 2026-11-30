@@ -1,8 +1,17 @@
+# Android & Gradle build artifacts
 android/.gradle/
+android/.kotlin/
 android/build/
 android/app/build/
 android/local.properties
-.idea/
 *.iml
+*.log
+.idea/
+.vscode/
+
+# Python & pipeline temporary files
 __pycache__/
+*.pyc
 pipeline/posters/
+pipeline/tiatr_logo_preview.jpg
+pipeline/tiatr_logo_goan_preview.jpg

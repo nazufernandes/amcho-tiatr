@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T18:09:19",
+  "generated_at": "2026-11-30T18:36:22",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-11",
@@ -44,7 +44,7 @@
       "taluka": "Salcete",
       "booking_phone": "9637410160 / 7058808204",
       "ticket_info": "5th Repeat Show; Tickets available at hall counter",
-      "thumbnail": null,
+      "thumbnail": "pipeline/thumbnails/nhesonn.jpg",
       "source": "O Heraldo ePaper 29-11-2026 (herald_2026-11-29_p14_drama.jpg)",
       "category": "tiatr",
       "verified": true
@@ -86,7 +86,7 @@
       "taluka": "Salcete",
       "booking_phone": null,
       "ticket_info": "Tickets available at the counter",
-      "thumbnail": null,
+      "thumbnail": "pipeline/thumbnails/public-police-politician.jpg",
       "source": "O Heraldo ePaper 29-11-2026 & 30-11-2026",
       "category": "tiatr",
       "verified": true
@@ -100,7 +100,7 @@
       "taluka": "Sanguem",
       "booking_phone": "8669097011",
       "ticket_info": "Releasing at Sanvordem; Contact: 8669097011",
-      "thumbnail": null,
+      "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
       "source": "O Heraldo ePaper 15-11-2026 (herald_2026-11-15_p16_drama.jpg)",
       "category": "tiatr",
       "verified": true
@@ -128,7 +128,7 @@
       "taluka": "Mormugao",
       "booking_phone": "8669097011",
       "ticket_info": "Contact: 8669097011",
-      "thumbnail": null,
+      "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
       "source": "O Heraldo ePaper 15-11-2026 (herald_2026-11-15_p16_drama.jpg)",
       "category": "tiatr",
       "verified": true
