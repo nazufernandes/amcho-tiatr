@@ -219,7 +219,7 @@ object TiatrRepository {
 
     fun getDarkMode(context: Context): Boolean =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_DARK_MODE, false)
+            .getBoolean(KEY_DARK_MODE, true)
 
     fun setDarkMode(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
