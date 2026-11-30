@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -50,6 +51,8 @@ import androidx.compose.material.icons.rounded.TheaterComedy
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -113,7 +116,8 @@ fun TiatrApp(
     var result by remember { mutableStateOf<ScheduleResult?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var selectedMonth by remember { mutableStateOf<String?>(null) }
-    var selectedVenue by remember { mutableStateOf<String?>(null) }
+    var selectedVenue by remember { mutableStateOf<String?>("Pai Hall") }
+    var venueMenuExpanded by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedShow by remember { mutableStateOf<TiatrShow?>(null) }
     var showEarlierEnded by remember { mutableStateOf(false) }
@@ -217,13 +221,52 @@ fun TiatrApp(
                                 text = "Amcho Tiatr",
                                 fontWeight = FontWeight.Bold
                             )
-                            Text(
-                                text = schedule?.targetVenue ?: "South Goa Auditoriums",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            Box {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable { venueMenuExpanded = true }
+                                        .padding(vertical = 1.dp)
+                                ) {
+                                    Text(
+                                        text = selectedVenue ?: "All Venues",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                                        contentDescription = "Select Venue",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+
+                                DropdownMenu(
+                                    expanded = venueMenuExpanded,
+                                    onDismissRequest = { venueMenuExpanded = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("All Venues") },
+                                        onClick = {
+                                            selectedVenue = null
+                                            venueMenuExpanded = false
+                                        }
+                                    )
+                                    venueOptions.forEach { venueLabel ->
+                                        DropdownMenuItem(
+                                            text = { Text(venueLabel) },
+                                            onClick = {
+                                                selectedVenue = venueLabel
+                                                venueMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 },
@@ -269,6 +312,11 @@ fun TiatrApp(
             )
 
             // Month Filter Chips
+            val venueFilteredTotal = remember(schedule, selectedVenue) {
+                schedule?.shows.orEmpty().count {
+                    selectedVenue == null || it.shortVenueLabel() == selectedVenue
+                }
+            }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -277,7 +325,7 @@ fun TiatrApp(
                     FilterChip(
                         selected = selectedMonth == null,
                         onClick = { selectedMonth = null },
-                        label = { Text("All (${schedule?.shows?.size ?: 0})") },
+                        label = { Text("All ($venueFilteredTotal)") },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -285,7 +333,9 @@ fun TiatrApp(
                     )
                 }
                 items(schedule?.windowMonths.orEmpty()) { month ->
-                    val count = schedule?.shows?.count { it.yearMonth == month } ?: 0
+                    val count = schedule?.shows?.count {
+                        it.yearMonth == month && (selectedVenue == null || it.shortVenueLabel() == selectedVenue)
+                    } ?: 0
                     FilterChip(
                         selected = selectedMonth == month,
                         onClick = {
@@ -297,31 +347,6 @@ fun TiatrApp(
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     )
-                }
-            }
-
-            // Venue Filter Chips
-            if (venueOptions.size > 1) {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item {
-                        FilterChip(
-                            selected = selectedVenue == null,
-                            onClick = { selectedVenue = null },
-                            label = { Text("All Venues") }
-                        )
-                    }
-                    items(venueOptions) { venueLabel ->
-                        FilterChip(
-                            selected = selectedVenue == venueLabel,
-                            onClick = {
-                                selectedVenue = if (selectedVenue == venueLabel) null else venueLabel
-                            },
-                            label = { Text(venueLabel) }
-                        )
-                    }
                 }
             }
 
