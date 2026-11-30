@@ -16,7 +16,7 @@ import html
 import json
 import re
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -158,6 +158,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
     THUMBS_DIR.mkdir(parents=True, exist_ok=True)
 
     allowed_ym = get_two_month_window()
+    cutoff_date = (datetime.now() - timedelta(days=5)).strftime("%Y-%m-%d")
     existing_data: dict[str, Any] = {}
     if DATA_FILE.exists():
         existing_data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
@@ -186,7 +187,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
             continue
 
         date_str = str(show.get("date") or "").strip()
-        if len(date_str) < 7 or date_str[:7] not in allowed_ym:
+        if len(date_str) < 7 or date_str[:7] not in allowed_ym or date_str < cutoff_date:
             skipped_window += 1
             continue
 
@@ -212,6 +213,19 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
 
     DATA_FILE.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
+    # Remove unused thumbnails from pipeline/thumbnails/ so docs/ & assets/ stay clean
+    active_thumb_names = {
+        Path(str(s.get("thumbnail"))).name
+        for s in sorted_shows
+        if s.get("thumbnail")
+    }
+    removed_thumbs = 0
+    if THUMBS_DIR.exists():
+        for thumb_file in THUMBS_DIR.iterdir():
+            if thumb_file.is_file() and thumb_file.name not in active_thumb_names:
+                thumb_file.unlink()
+                removed_thumbs += 1
+
     # Sync JSON & active thumbnails into GitHub Pages (docs/) and Android assets
     for target_dir, json_name in (
         (ANDROID_ASSETS_DIR, "tiatr_shows.json"),
@@ -225,9 +239,10 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
         if THUMBS_DIR.exists():
             shutil.copytree(THUMBS_DIR, thumbs_target)
 
-    print(f"Window months      : {sorted(allowed_ym)}")
+    print(f"Window months      : {sorted(allowed_ym)} (cutoff >= {cutoff_date})")
     print(f"Active Pai Hall    : {len(sorted_shows)} shows")
     print(f"Pruned (out window): {skipped_window}")
+    print(f"Removed old thumbs : {removed_thumbs}")
     print(f"Duplicates merged  : {duplicates_merged}")
     print(f"Skipped (other)    : {skipped_venue}")
     print(f"Saved              : {DATA_FILE}")

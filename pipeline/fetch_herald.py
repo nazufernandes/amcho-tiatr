@@ -106,7 +106,7 @@ def fetch_section_page(
     date_str: str,
     candidate_pages: list[int],
     section: str = "drama",
-    download_crops: bool = False,
+    download_crops: bool = True,
 ) -> list[Path]:
     keyword = section.lower().strip()
     saved: list[Path] = []
@@ -154,11 +154,12 @@ def main() -> None:
         help="Header keyword to match (e.g. 'drama' for Sundays, 'sports' for weekday 'voice of sports')",
     )
     parser.add_argument(
-        "--crops",
+        "--no-crops",
         action="store_true",
-        help="Also download O Heraldo's high-res pre-cropped /uploads/map/ images",
+        help="Skip downloading O Heraldo's high-res pre-cropped /uploads/map/ images",
     )
     args = parser.parse_args()
+    download_crops = not args.no_crops
 
     dates = args.dates or [datetime.now().strftime("%Y-%m-%d")]
     for d in dates:
@@ -171,10 +172,10 @@ def main() -> None:
                     out_path = POSTERS_DIR / f"herald_{d}_p{p}.jpg"
                     out_path.write_bytes(img_bytes)
                     print(f"[{d} p{p}] Saved {out_path.name}")
-                    if args.crops:
+                    if download_crops:
                         download_map_crops(d, ajax1)
         else:
-            fetch_section_page(d, args.pages, section=args.section, download_crops=args.crops)
+            fetch_section_page(d, args.pages, section=args.section, download_crops=download_crops)
 
 
 if __name__ == "__main__":

@@ -3,14 +3,16 @@ package com.amchogoem.tiatr.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import com.amchogoem.tiatr.model.TiatrSchedule
 import com.amchogoem.tiatr.model.TiatrShow
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 data class ScheduleResult(
@@ -22,19 +24,36 @@ object TiatrRepository {
 
     /**
      * Point this to your deployed JSON endpoint (e.g. GitHub Pages, Cloudflare Worker, or REST API).
-     * Leave as-is or unreachable to automatically fall back to bundled assets.
+     * Automatically falls back to disk cache or bundled assets when offline.
      */
     const val BASE_API_URL = "https://nazufernandes.github.io/amcho-tiatr"
     const val SCHEDULE_API_URL = "$BASE_API_URL/tiatr_shows_2month.json"
 
+    // In-memory LRU cache (~16 MB) for instant scroll & re-render performance
+    private val memoryBitmapCache = object : LruCache<String, Bitmap>(16 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
+    }
+
     fun fetchSchedule(context: Context, apiUrl: String = SCHEDULE_API_URL): ScheduleResult {
+        val cacheFile = File(context.cacheDir, "tiatr_shows_cache.json")
+
         if (!apiUrl.contains("your-api-domain.com")) {
             val remoteJson = runCatching { httpGetText(apiUrl) }.getOrNull()
             if (!remoteJson.isNullOrBlank()) {
                 val parsed = runCatching { parseSchedule(remoteJson, isRemote = true) }.getOrNull()
                 if (parsed != null) {
+                    runCatching { cacheFile.writeText(remoteJson) }
                     return ScheduleResult(schedule = parsed, fromRemoteApi = true)
                 }
+            }
+        }
+
+        if (cacheFile.exists()) {
+            val cached = runCatching {
+                parseSchedule(cacheFile.readText(), isRemote = true)
+            }.getOrNull()
+            if (cached != null) {
+                return ScheduleResult(schedule = cached, fromRemoteApi = false)
             }
         }
 
@@ -96,17 +115,38 @@ object TiatrRepository {
 
     fun loadThumbnailBitmap(context: Context, pathOrUrl: String?): Bitmap? {
         if (pathOrUrl.isNullOrBlank()) return null
-        if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
-            return runCatching {
-                val conn = URL(pathOrUrl).openConnection() as HttpURLConnection
-                conn.connectTimeout = 5000
-                conn.readTimeout = 5000
-                conn.inputStream.use { BitmapFactory.decodeStream(it) }
+
+        // 1. In-memory cache hit
+        memoryBitmapCache.get(pathOrUrl)?.let { return it }
+
+        val bitmap: Bitmap? = if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {
+            val diskDir = File(context.cacheDir, "thumbnails").apply { mkdirs() }
+            val diskFile = File(diskDir, "${sha256(pathOrUrl)}.jpg")
+
+            // 2. Disk cache hit
+            if (diskFile.exists()) {
+                runCatching { BitmapFactory.decodeFile(diskFile.absolutePath) }.getOrNull()
+            } else {
+                // 3. Download once and persist to disk cache
+                runCatching {
+                    val conn = URL(pathOrUrl).openConnection() as HttpURLConnection
+                    conn.connectTimeout = 5000
+                    conn.readTimeout = 5000
+                    val bytes = conn.inputStream.use { it.readBytes() }
+                    diskFile.writeBytes(bytes)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                }.getOrNull()
+            }
+        } else {
+            runCatching {
+                context.assets.open(pathOrUrl).use { BitmapFactory.decodeStream(it) }
             }.getOrNull()
         }
-        return runCatching {
-            context.assets.open(pathOrUrl).use { BitmapFactory.decodeStream(it) }
-        }.getOrNull()
+
+        if (bitmap != null) {
+            memoryBitmapCache.put(pathOrUrl, bitmap)
+        }
+        return bitmap
     }
 
     fun formatDisplayDate(isoDate: String): String {
@@ -168,6 +208,11 @@ object TiatrRepository {
         if (rawPath.startsWith("http://") || rawPath.startsWith("https://")) return rawPath
         val relative = rawPath.removePrefix("pipeline/").trimStart('/')
         return if (isRemote) "$BASE_API_URL/$relative" else relative
+    }
+
+    private fun sha256(input: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(input.toByteArray())
+        return digest.joinToString("") { "%02x".format(it) }.take(24)
     }
 
     private fun JSONObject.optNullableString(key: String): String? {
