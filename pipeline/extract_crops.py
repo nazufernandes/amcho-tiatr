@@ -1,0 +1,219 @@
+"""Local (Zero-AI) Windows OCR + Regex extractor for O Heraldo pre-cropped tiatr ads."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from PIL import Image
+
+BASE_DIR = Path(__file__).resolve().parent
+OCR_SCRIPT = BASE_DIR / "ocr_header.ps1"
+THUMBS_DIR = BASE_DIR / "thumbnails"
+DATA_FILE = BASE_DIR / "tiatr_shows_2month.json"
+
+MONTH_MAP = {
+    "jan": 1, "january": 1,
+    "feb": 2, "february": 2,
+    "mar": 3, "march": 3,
+    "apr": 4, "april": 4,
+    "may": 5,
+    "jun": 6, "june": 6,
+    "jul": 7, "july": 7,
+    "aug": 8, "august": 8,
+    "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10,
+    "nov": 11, "november": 11,
+    "dec": 12, "december": 12,
+}
+
+VENUE_RULES = [
+    (("pai hall", "pai tiatrist", "p.t. margao", "pt margao", "ravindra bhavan margao", "ravindra bhavan, margao"), "Pai Hall, Ravindra Bhavan, Margao", "Salcete"),
+    (("g.v.n", "gvn", "gomantak vidya"), "G.V.N. Hall, Margao", "Salcete"),
+    (("sanvordem", "curchorem"), "Ravindra Bhavan, Sanvordem", "Sanguem"),
+    (("vasco", "baina", "rb vasco"), "Ravindra Bhavan, Vasco", "Mormugao"),
+    (("canacona", "r.b. canacona"), "Ravindra Bhavan, Canacona", "Canacona"),
+]
+
+NOISE_PREFIXES = (
+    "o heraldo", "voice of goa", "booking started", "tickets available",
+    "for online", "for village", "whatsapp", "contact", "thanks to",
+    "today", "tomorrow", "sunday", "monday", "tuesday", "wednesday",
+    "thursday", "friday", "saturday", "last show", "last & final",
+    "thank you audience", "it's a", "its a", "marching towards",
+    "now coming", "repeat show", "tiatr", "presents", "with the blessings",
+    "all india", "music", "lights", "stage",
+)
+
+
+def run_ocr(image_path: Path) -> str:
+    """Run local Windows OCR on an image file."""
+    proc = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR_SCRIPT), str(image_path)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    return proc.stdout.strip()
+
+
+def detect_venue(text_lower: str) -> tuple[str, str] | None:
+    """Match supported South Goa venues."""
+    for keywords, canonical_venue, taluka in VENUE_RULES:
+        if any(kw in text_lower for kw in keywords):
+            return canonical_venue, taluka
+    return None
+
+
+def extract_phones(text: str) -> str | None:
+    """Extract unique 10-digit Indian mobile numbers."""
+    digits_candidates = re.findall(r"(?<!\d)([6-9]\d{9})(?!\d)", re.sub(r"[-\s]", "", text))
+    # Also check raw text for space-separated 10-digit numbers
+    raw_nums = re.findall(r"\b([6-9]\d{9})\b", text)
+    seen: list[str] = []
+    for n in raw_nums + digits_candidates:
+        if n not in seen:
+            seen.append(n)
+    return " / ".join(seen[:3]) if seen else None
+
+
+def extract_date_time_pairs(text: str, ref_year: int, ref_month: int) -> list[tuple[str, str]]:
+    """Extract (YYYY-MM-DD, HH:MM AM/PM) pairs from OCR text."""
+    pattern = re.compile(
+        r"\b(\d{1,2})(?:st|nd|rd|th)?\s+"
+        r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+        r"jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+        r"(?:\s*,?\s*(\d{4}))?"
+        r"[\s.\-:@]{1,12}"
+        r"(\d{1,2}[:.]\d{2})\s*([ap]\.?m\.?)",
+        re.IGNORECASE,
+    )
+    matches: list[tuple[str, str]] = []
+    for m in pattern.finditer(text):
+        day = int(m.group(1))
+        month = MONTH_MAP[m.group(2).lower()]
+        year = int(m.group(3)) if m.group(3) else ref_year
+        if not m.group(3) and ref_month == 12 and month == 1:
+            year += 1
+
+        raw_time = m.group(4).replace(".", ":")
+        ampm = m.group(5).replace(".", "").upper()
+        hh, mm = map(int, raw_time.split(":"))
+        if not (1 <= hh <= 12 and 0 <= mm <= 59):
+            continue
+        time_fmt = f"{hh:02d}:{mm:02d} {ampm}"
+
+        try:
+            dt = datetime(year, month, day)
+        except ValueError:
+            continue
+        matches.append((dt.strftime("%Y-%m-%d"), time_fmt))
+    return matches
+
+
+def guess_title(ocr_text: str) -> str:
+    """Pick the most likely tiatr title line from OCR text."""
+    lines = [" ".join(line.split()) for line in ocr_text.splitlines()]
+    candidates: list[str] = []
+    for line in lines:
+        low = line.lower()
+        if len(line) < 3 or len(line) > 45:
+            continue
+        if any(low.startswith(p) for p in NOISE_PREFIXES):
+            continue
+        if re.search(r"\d{5,}", line):
+            continue
+        if re.search(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b", low):
+            continue
+        if sum(c.isalpha() for c in line) < 3:
+            continue
+        candidates.append(line.title() if line.isupper() else line)
+    return candidates[0] if candidates else "Konkani Tiatr"
+
+
+def slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "tiatr-show"
+
+
+def save_clean_thumbnail(src_path: Path, slug: str) -> str:
+    """Trim O Heraldo masthead/footer and save crisp 600px thumbnail."""
+    THUMBS_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = THUMBS_DIR / f"{slug}.jpg"
+    im = Image.open(src_path).convert("RGB")
+    w, h = im.size
+    im = im.crop((0, int(h * 0.11), w, int(h * 0.96)))
+    im.thumbnail((600, 600), Image.LANCZOS)
+    im.save(out_path, quality=92)
+    return f"pipeline/thumbnails/{slug}.jpg"
+
+
+def process_crops_folder(crops_dir: Path, date_str: str) -> int:
+    """OCR each crop in crops_dir, extract South Goa tiatr shows, and append to JSON."""
+    if not crops_dir.exists():
+        return 0
+
+    ref_dt = datetime.strptime(date_str, "%Y-%m-%d")
+    existing_data: dict[str, Any] = {}
+    if DATA_FILE.exists():
+        existing_data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    shows: list[dict[str, Any]] = list(existing_data.get("shows", []))
+
+    existing_slots = {
+        (str(s.get("date")), re.sub(r"\s+", "", str(s.get("time") or "").upper()), str(s.get("venue")).lower())
+        for s in shows
+    }
+
+    added = 0
+    for crop_path in sorted(crops_dir.glob("*.jpg")):
+        ocr_text = run_ocr(crop_path)
+        low = ocr_text.lower()
+        if not ocr_text or "tiatr" not in low and "show" not in low:
+            continue
+
+        venue_info = detect_venue(low)
+        if not venue_info:
+            continue
+        venue_name, taluka = venue_info
+
+        dt_pairs = extract_date_time_pairs(ocr_text, ref_dt.year, ref_dt.month)
+        if not dt_pairs:
+            continue
+
+        title = guess_title(ocr_text)
+        phones = extract_phones(ocr_text)
+        thumb_rel = save_clean_thumbnail(crop_path, slugify(title))
+
+        for show_date, show_time in dt_pairs:
+            slot = (show_date, re.sub(r"\s+", "", show_time.upper()), venue_name.lower())
+            if slot in existing_slots:
+                continue
+            existing_slots.add(slot)
+            shows.append(
+                {
+                    "title": title,
+                    "director": None,
+                    "date": show_date,
+                    "time": show_time,
+                    "venue": venue_name,
+                    "taluka": taluka,
+                    "booking_phone": phones,
+                    "ticket_info": "Tickets available at the counter",
+                    "thumbnail": thumb_rel,
+                    "source": f"O Heraldo ePaper {date_str} ({crop_path.name})",
+                    "category": "tiatr",
+                    "verified": True,
+                }
+            )
+            added += 1
+            print(f"  + Added: {title} | {show_date} {show_time} | {venue_name}")
+
+    if added > 0:
+        existing_data["shows"] = shows
+        DATA_FILE.write_text(json.dumps(existing_data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    return added

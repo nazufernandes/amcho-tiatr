@@ -17,6 +17,9 @@ from pathlib import Path
 import requests
 from PIL import Image
 
+from extract_crops import process_crops_folder
+from tiatr_pipeline import sync_and_clean
+
 BASE_URL = "https://epaper.heraldgoa.in"
 BASE_DIR = Path(__file__).resolve().parent
 POSTERS_DIR = BASE_DIR / "posters"
@@ -158,10 +161,16 @@ def main() -> None:
         action="store_true",
         help="Skip downloading O Heraldo's high-res pre-cropped /uploads/map/ images",
     )
+    parser.add_argument(
+        "--no-push",
+        action="store_true",
+        help="Skip asking to commit & push updates to GitHub",
+    )
     args = parser.parse_args()
     download_crops = not args.no_crops
 
     dates = args.dates or [datetime.now().strftime("%Y-%m-%d")]
+    total_added = 0
     for d in dates:
         if args.all:
             for p in args.pages:
@@ -176,6 +185,35 @@ def main() -> None:
                         download_map_crops(d, ajax1)
         else:
             fetch_section_page(d, args.pages, section=args.section, download_crops=download_crops)
+
+        if download_crops:
+            total_added += process_crops_folder(POSTERS_DIR / f"crops_{d}", d)
+
+    print(f"\nOCR extracted {total_added} new show(s). Running pipeline sync...")
+    sync_and_clean()
+
+    if not args.no_push:
+        ans = input("\nPush updated JSON and thumbnails to GitHub? [y/N]: ").strip().lower()
+        if ans == "y":
+            repo_root = BASE_DIR.parent
+            subprocess.run(
+                [
+                    "git", "add",
+                    "docs/", "pipeline/tiatr_shows_2month.json",
+                    "pipeline/thumbnails/", "android/app/src/main/assets/",
+                ],
+                cwd=repo_root,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "commit", "-m", f"Update tiatr schedule ({', '.join(dates)})"],
+                cwd=repo_root,
+                check=True,
+            )
+            subprocess.run(["git", "push", "origin", "main"], cwd=repo_root, check=True)
+            print("Pushed live to GitHub!")
+        else:
+            print("Skipped Git push.")
 
 
 if __name__ == "__main__":
