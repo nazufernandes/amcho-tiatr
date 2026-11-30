@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30T17:30:45",
+  "generated_at": "2026-11-30T17:51:05",
   "target_venue": "Pai Tiatrist Hall, Ravindra Bhavan, Margao",
   "window_months": [
     "2026-11",
     "2026-12"
   ],
-  "total_shows": 7,
+  "total_shows": 8,
   "shows": [
     {
       "title": "Julia",
@@ -46,6 +46,20 @@
       "ticket_info": "Tickets available at Ravindra Bhavan",
       "thumbnail": "pipeline/thumbnails/nachom-ia-kumpasar.jpg",
       "source": "O Heraldo ePaper 29-11-2026",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Julia",
+      "director": "Inacio Gonsalves",
+      "date": "2026-12-06",
+      "time": "10:30 AM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "8390828673",
+      "ticket_info": "Last & Final Show; Tickets at counter / Online: Peter 8390828673",
+      "thumbnail": "pipeline/thumbnails/julia.jpg",
+      "source": "O Heraldo ePaper 30-11-2026 (herald_2026-11-30_p13_sports.jpg)",
       "category": "tiatr",
       "verified": true
     },
