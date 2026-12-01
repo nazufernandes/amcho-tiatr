@@ -7,7 +7,9 @@
 A community-built Android app for **South Goa *tiatr* lovers** to discover upcoming Konkani *tiatr* shows, timings, venues, and ticket contacts in one place.
 
 ## Download the App (Android)
-- **[Download AmchoTiatr.apk (Direct)](https://nazufernandes.github.io/amcho-tiatr/AmchoTiatr.apk)**
+![APK Downloads](https://img.shields.io/github/downloads/nazufernandes/amcho-tiatr/total?style=flat-square&label=APK%20Downloads)
+
+- **[Download AmchoTiatr.apk (Latest Release)](https://github.com/nazufernandes/amcho-tiatr/releases/latest/download/AmchoTiatr.apk)**
 - Enable **Install unknown apps** when prompted by Android to install.
 
 ## Features
