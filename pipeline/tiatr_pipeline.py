@@ -36,15 +36,19 @@ RBM_EVENTS_URL = "https://ravindrabhavanmargao.com/events-list/"
 RBM_HOME_URL = "https://ravindrabhavanmargao.com/"
 
 
-def get_two_month_window(now: datetime | None = None) -> set[str]:
-    """Return allowed YYYY-MM strings for current month + next month."""
+def get_two_month_window(now: datetime | None = None) -> tuple[set[str], str]:
+    """Return (allowed YYYY-MM set, exclusive upper bound YYYY-MM-DD) for current + next month."""
     now = now or datetime.now()
     cur_ym = now.strftime("%Y-%m")
     if now.month == 12:
         next_year, next_month = now.year + 1, 1
     else:
         next_year, next_month = now.year, now.month + 1
-    return {cur_ym, f"{next_year:04d}-{next_month:02d}"}
+    if next_month == 12:
+        end_year, end_month = next_year + 1, 1
+    else:
+        end_year, end_month = next_year, next_month + 1
+    return {cur_ym, f"{next_year:04d}-{next_month:02d}"}, f"{end_year:04d}-{end_month:02d}-01"
 
 
 def normalize_key(show: dict[str, Any]) -> tuple[str, str, str]:
@@ -103,10 +107,11 @@ def merge_shows(existing: dict[str, Any], incoming: dict[str, Any]) -> dict[str,
     return merged
 
 
-def fetch_rbm_events(allowed_ym: set[str]) -> list[dict[str, Any]]:
+def fetch_rbm_events(window_end: str) -> list[dict[str, Any]]:
     """Fetch upcoming events from Ravindra Bhavan Margao website within 2-month window."""
     results: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
+    cutoff_date = (datetime.now() - timedelta(days=5)).strftime("%Y-%m-%d")
 
     for url in (RBM_EVENTS_URL, RBM_HOME_URL):
         try:
@@ -136,7 +141,8 @@ def fetch_rbm_events(allowed_ym: set[str]) -> list[dict[str, Any]]:
             except ValueError:
                 continue
 
-            if event_dt.strftime("%Y-%m") not in allowed_ym:
+            iso_date = event_dt.strftime("%Y-%m-%d")
+            if not (cutoff_date <= iso_date < window_end):
                 continue
 
             seen_urls.add(href)
@@ -170,7 +176,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
     POSTERS_DIR.mkdir(parents=True, exist_ok=True)
     THUMBS_DIR.mkdir(parents=True, exist_ok=True)
 
-    allowed_ym = get_two_month_window()
+    allowed_ym, window_end = get_two_month_window()
     cutoff_date = (datetime.now() - timedelta(days=5)).strftime("%Y-%m-%d")
     existing_data: dict[str, Any] = {}
     if DATA_FILE.exists():
@@ -183,7 +189,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
             candidates.extend(items)
 
     if fetch_rbm:
-        candidates.extend(fetch_rbm_events(allowed_ym))
+        candidates.extend(fetch_rbm_events(window_end))
 
     deduped: dict[tuple[str, str, str], dict[str, Any]] = {}
     skipped_window = 0
@@ -200,7 +206,7 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
             continue
 
         date_str = str(show.get("date") or "").strip()
-        if len(date_str) < 7 or date_str[:7] not in allowed_ym or date_str < cutoff_date:
+        if len(date_str) < 10 or not (cutoff_date <= date_str < window_end):
             skipped_window += 1
             continue
 

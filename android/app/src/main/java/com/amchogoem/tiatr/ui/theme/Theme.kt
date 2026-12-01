@@ -44,7 +44,7 @@ private val AmchoLightScheme = lightColorScheme(
 
 @Composable
 fun AmchoTiatrTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
     MaterialTheme(

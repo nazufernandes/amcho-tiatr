@@ -217,9 +217,25 @@ object TiatrRepository {
         return null
     }
 
+    fun visibleMonthChips(schedule: TiatrSchedule?, nowMillis: Long = System.currentTimeMillis()): List<String> {
+        if (schedule == null) return emptyList()
+        val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
+        val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH)
+        val baseMonths = schedule.windowMonths.toMutableList()
+        if (dayOfMonth <= 2) {
+            cal.add(Calendar.MONTH, -1)
+            val prevYm = SimpleDateFormat("yyyy-MM", Locale.US).format(cal.time)
+            val hasPrevShows = schedule.shows.any { it.yearMonth == prevYm }
+            if (hasPrevShows && prevYm !in baseMonths) {
+                baseMonths.add(0, prevYm)
+            }
+        }
+        return baseMonths
+    }
+
     fun getDarkMode(context: Context): Boolean =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_DARK_MODE, true)
+            .getBoolean(KEY_DARK_MODE, false)
 
     fun setDarkMode(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

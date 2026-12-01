@@ -6,18 +6,15 @@ A single command fetches O Heraldo pages, downloads high-res pre-cropped ads, ex
 
 ## Daily Commands
 
-- **Weekday (`voice of sports` pages 10–20):**
+- **Today (auto-detects Sunday `drama` vs Weekday `sports`):**
   ```powershell
-  py pipeline/fetch_herald.py --section sports
+  py pipeline/fetch_herald.py
   ```
-- **Sunday (`drama / news` page 10–20):**
+- **Specific date (e.g., `2026-12-06`):**
   ```powershell
-  py pipeline/fetch_herald.py --section drama
+  py pipeline/fetch_herald.py 2026-12-06
   ```
-- **Specific date (e.g., tomorrow `2026-12-01`):**
-  ```powershell
-  py pipeline/fetch_herald.py 2026-12-01 --section sports
-  ```
+- *(Optional override: pass `--section drama` or `--section sports` manually.)*
 
 At the end, it will prompt:
 `Push updated JSON and thumbnails to GitHub? [y/N]:`

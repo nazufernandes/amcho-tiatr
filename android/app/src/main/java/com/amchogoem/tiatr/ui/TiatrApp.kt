@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TheaterComedy
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -59,6 +61,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -68,6 +71,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -90,6 +94,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -170,16 +175,27 @@ fun TiatrApp(
         toggleReminder(show)
     }
 
-    suspend fun loadData() {
+    suspend fun loadData(userInitiated: Boolean = false) {
+        val prevGeneratedAt = result?.schedule?.generatedAt
         isLoading = true
-        result = withContext(Dispatchers.IO) {
+        val fetched = withContext(Dispatchers.IO) {
             TiatrRepository.fetchSchedule(context)
         }
+        result = fetched
         isLoading = false
+        if (userInitiated) {
+            val msg = when {
+                !fetched.fromRemoteApi -> "Couldn't reach server — showing cached listing"
+                prevGeneratedAt != null && fetched.schedule.generatedAt == prevGeneratedAt ->
+                    "Listing is up to date"
+                else -> "Listing updated (${fetched.schedule.shows.size} shows)"
+            }
+            snackbarHostState.showSnackbar(msg)
+        }
     }
 
     LaunchedEffect(Unit) {
-        loadData()
+        loadData(userInitiated = false)
     }
 
     val schedule = result?.schedule
@@ -277,11 +293,21 @@ fun TiatrApp(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { scope.launch { loadData() } }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Refresh from API"
-                        )
+                    IconButton(
+                        enabled = !isLoading,
+                        onClick = { scope.launch { loadData(userInitiated = true) } }
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = "Refresh from API"
+                            )
+                        }
                     }
                     IconButton(onClick = onToggleDarkMode) {
                         Icon(
@@ -317,7 +343,10 @@ fun TiatrApp(
                 shape = RoundedCornerShape(14.dp)
             )
 
-            // Month Filter Chips
+            // Month Filter Chips (includes last month on days 1-3 if shows exist)
+            val monthChips = remember(schedule) {
+                TiatrRepository.visibleMonthChips(schedule)
+            }
             val venueFilteredTotal = remember(schedule, selectedVenue) {
                 schedule?.shows.orEmpty().count {
                     selectedVenue == null || it.shortVenueLabel() == selectedVenue
@@ -338,7 +367,7 @@ fun TiatrApp(
                         )
                     )
                 }
-                items(schedule?.windowMonths.orEmpty()) { month ->
+                items(monthChips) { month ->
                     val count = schedule?.shows?.count {
                         it.yearMonth == month && (selectedVenue == null || it.shortVenueLabel() == selectedVenue)
                     } ?: 0
@@ -357,7 +386,11 @@ fun TiatrApp(
             }
 
             Spacer(modifier = Modifier.height(6.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+            if (isLoading && schedule != null) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            } else {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+            }
 
             when {
                 isLoading && schedule == null -> {
@@ -501,6 +534,8 @@ private fun TiatrListRow(
     val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
     val status = remember(show.date, show.time) { TiatrRepository.getShowStatus(show) }
     val elapsed = status == ShowStatus.ENDED
+    val context = LocalContext.current
+    var editablePhone by remember { mutableStateOf<String?>(null) }
     val ongoing = status == ShowStatus.ONGOING
     val badge = remember(show.date, status) {
         if (ongoing) "Ongoing • Chalu Asa" else TiatrRepository.dayBadge(show.date)
@@ -679,6 +714,8 @@ private fun TiatrDetailSheet(
     val bitmap = rememberAsyncThumbnail(show.thumbnailPath)
     val status = remember(show.date, show.time) { TiatrRepository.getShowStatus(show) }
     val elapsed = status == ShowStatus.ENDED
+    val context = LocalContext.current
+    var editablePhone by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -745,7 +782,7 @@ private fun TiatrDetailSheet(
         if (!elapsed) {
             show.phoneNumbers().forEach { phone ->
                 Button(
-                    onClick = { onCall(phone) },
+                    onClick = { editablePhone = phone },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp)
@@ -755,6 +792,59 @@ private fun TiatrDetailSheet(
                     Text("Call for Tickets ($phone)")
                 }
             }
+        }
+
+        editablePhone?.let { phone ->
+            AlertDialog(
+                onDismissRequest = { editablePhone = null },
+                icon = { Icon(Icons.Rounded.Call, contentDescription = null) },
+                title = { Text("Verify Number") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = show.title,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(180.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                            )
+                        }
+                        Text(
+                            text = "Please verify or edit the number from the poster before calling:",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = phone,
+                            onValueChange = { editablePhone = it },
+                            singleLine = true,
+                            label = { Text("Phone number") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = phone.any { it.isDigit() },
+                        onClick = {
+                            editablePhone = null
+                            dialPhone(context, phone)
+                        }
+                    ) {
+                        Text("Call Now")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { editablePhone = null }) {
+                        Text("Cancel")
+                    }
+                }
+            )
         }
 
         Row(

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AmchoTiatr" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#4A0816</item>
+        <item name="android:statusBarColor">#4A0816</item>
+        <item name="android:navigationBarColor">#140206</item>
+        <item name="android:windowSplashScreenBackground">#4A0816</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#4A0816</item>
+    </style>
+</resources>

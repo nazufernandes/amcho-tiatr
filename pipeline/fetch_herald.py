@@ -16,9 +16,29 @@ from pathlib import Path
 
 import requests
 from PIL import Image
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from extract_crops import process_crops_folder
 from tiatr_pipeline import sync_and_clean
+
+
+def _build_session() -> requests.Session:
+    session = requests.Session()
+    retry = Retry(
+        total=4,
+        connect=4,
+        read=4,
+        backoff_factor=0.8,
+        status_forcelist=[500, 502, 503, 504],
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+SESSION = _build_session()
 
 BASE_URL = "https://epaper.heraldgoa.in"
 BASE_DIR = Path(__file__).resolve().parent
@@ -70,19 +90,21 @@ def is_drama_page(img_bytes: bytes) -> bool:
 
 def fetch_page_payload(date_str: str, page: int) -> tuple[bytes, str] | None:
     url = f"{BASE_URL}/epaper/oheraldo/{date_str}/page/{page}"
-    resp = requests.get(url, headers=HEADERS_AJAX, timeout=15)
-    if resp.status_code != 200:
+    try:
+        resp = SESSION.get(url, headers=HEADERS_AJAX, timeout=20)
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        ajax1 = data.get("data", {}).get("result", {}).get("ajax1", "")
+        m = re.search(r"/uploads/epaper/[^\"']+\.jpg", ajax1)
+        if not m:
+            return None
+        img_resp = SESSION.get(BASE_URL + m.group(0), headers=HEADERS_IMG, timeout=25)
+        img_resp.raise_for_status()
+        return img_resp.content, ajax1
+    except requests.RequestException as exc:
+        print(f"[{date_str}] Warning: page {page} request failed: {exc}")
         return None
-
-    data = resp.json()
-    ajax1 = data.get("data", {}).get("result", {}).get("ajax1", "")
-    m = re.search(r"/uploads/epaper/[^\"']+\.jpg", ajax1)
-    if not m:
-        return None
-
-    img_resp = requests.get(BASE_URL + m.group(0), headers=HEADERS_IMG, timeout=20)
-    img_resp.raise_for_status()
-    return img_resp.content, ajax1
 
 
 def download_map_crops(date_str: str, ajax1: str) -> list[Path]:
@@ -97,10 +119,16 @@ def download_map_crops(date_str: str, ajax1: str) -> list[Path]:
     for rel_url in crop_urls:
         filename = rel_url.rsplit("/", 1)[-1]
         out_path = crops_dir / filename
-        resp = requests.get(BASE_URL + rel_url, headers=HEADERS_IMG, timeout=20)
-        if resp.status_code == 200:
-            out_path.write_bytes(resp.content)
+        if out_path.exists() and out_path.stat().st_size > 0:
             saved.append(out_path)
+            continue
+        try:
+            resp = SESSION.get(BASE_URL + rel_url, headers=HEADERS_IMG, timeout=25)
+            if resp.status_code == 200:
+                out_path.write_bytes(resp.content)
+                saved.append(out_path)
+        except requests.RequestException as exc:
+            print(f"[{date_str}] Warning: skipped crop {filename}: {exc}")
     print(f"[{date_str}] Downloaded {len(saved)} high-res pre-cropped ads -> {crops_dir}")
     return saved
 
@@ -153,8 +181,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--section",
-        default="drama",
-        help="Header keyword to match (e.g. 'drama' for Sundays, 'sports' for weekday 'voice of sports')",
+        default="auto",
+        help="Header keyword to match ('auto' picks 'drama' on Sundays and 'sports' on Mon-Sat)",
     )
     parser.add_argument(
         "--no-crops",
@@ -172,6 +200,12 @@ def main() -> None:
     dates = args.dates or [datetime.now().strftime("%Y-%m-%d")]
     total_added = 0
     for d in dates:
+        section = args.section
+        if section == "auto":
+            is_sunday = datetime.strptime(d, "%Y-%m-%d").weekday() == 6
+            section = "drama" if is_sunday else "sports"
+            print(f"[{d}] Auto-detected {'Sunday' if is_sunday else 'Weekday'} -> --section {section}")
+
         if args.all:
             for p in args.pages:
                 payload = fetch_page_payload(d, p)
@@ -184,7 +218,7 @@ def main() -> None:
                     if download_crops:
                         download_map_crops(d, ajax1)
         else:
-            fetch_section_page(d, args.pages, section=args.section, download_crops=download_crops)
+            fetch_section_page(d, args.pages, section=section, download_crops=download_crops)
 
         if download_crops:
             total_added += process_crops_folder(POSTERS_DIR / f"crops_{d}", d)
