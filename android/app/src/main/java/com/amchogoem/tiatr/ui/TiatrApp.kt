@@ -12,6 +12,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -48,8 +51,10 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.TheaterComedy
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -74,10 +79,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -87,9 +94,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -97,8 +107,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import com.amchogoem.tiatr.R
+import com.amchogoem.tiatr.data.AppUpdateInfo
 import com.amchogoem.tiatr.data.ScheduleResult
 import com.amchogoem.tiatr.data.ShowStatus
 import com.amchogoem.tiatr.data.TiatrRepository
@@ -129,6 +142,8 @@ fun TiatrApp(
     var showEarlierEnded by remember { mutableStateOf(false) }
     var remindedKeys by remember { mutableStateOf(TiatrRepository.getRemindedKeys(context)) }
     var pendingReminderShow by remember { mutableStateOf<TiatrShow?>(null) }
+    var availableUpdate by remember { mutableStateOf<AppUpdateInfo?>(null) }
+    var updateDismissed by remember { mutableStateOf(false) }
 
     fun toggleReminder(show: TiatrShow) {
         val key = ShowReminderWorker.uniqueKey(show)
@@ -196,6 +211,12 @@ fun TiatrApp(
 
     LaunchedEffect(Unit) {
         loadData(userInitiated = false)
+        val versionName = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
+        }.getOrDefault("1.0")
+        availableUpdate = withContext(Dispatchers.IO) {
+            TiatrRepository.checkForAppUpdate(versionName)
+        }
     }
 
     val schedule = result?.schedule
@@ -329,6 +350,51 @@ fun TiatrApp(
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
+            val updateInfo = availableUpdate
+            if (updateInfo != null && !updateDismissed) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SystemUpdate,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Update ${updateInfo.latestTag} available",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            onClick = {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(updateInfo.downloadUrl))
+                                )
+                            }
+                        ) {
+                            Text("Download")
+                        }
+                        IconButton(onClick = { updateDismissed = true }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Dismiss update",
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -385,35 +451,51 @@ fun TiatrApp(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
-            if (isLoading && schedule != null) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            val lastUpdatedLabel = remember(schedule?.generatedAt) {
+                TiatrRepository.formatGeneratedAt(schedule?.generatedAt.orEmpty())
+            }
+            if (lastUpdatedLabel != null) {
+                Text(
+                    text = lastUpdatedLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
+                )
             } else {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                Spacer(modifier = Modifier.height(6.dp))
             }
 
-            when {
-                isLoading && schedule == null -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+
+            PullToRefreshBox(
+                isRefreshing = isLoading && schedule != null,
+                onRefresh = { scope.launch { loadData(userInitiated = true) } },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                when {
+                    isLoading && schedule == null -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
-                }
-                filteredShows.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No shows match your filter.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                    filteredShows.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "No shows match your filter.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
                     }
-                }
-                else -> {
+                    else -> {
                     val ongoingOrTodayTomorrow = filteredShows.filter { show ->
                         val status = TiatrRepository.getShowStatus(show)
                         status == ShowStatus.ONGOING ||
@@ -493,6 +575,7 @@ fun TiatrApp(
             }
         }
     }
+}
 
     selectedShow?.let { show ->
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -716,6 +799,7 @@ private fun TiatrDetailSheet(
     val elapsed = status == ShowStatus.ENDED
     val context = LocalContext.current
     var editablePhone by remember { mutableStateOf<String?>(null) }
+    var showFullPoster by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -725,17 +809,54 @@ private fun TiatrDetailSheet(
             .padding(bottom = 28.dp)
     ) {
         if (bitmap != null) {
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = show.title,
-                contentScale = ContentScale.Fit,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(260.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
+                    .clickable { showFullPoster = true }
+            ) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = show.title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Surface(
+                    color = Color.Black.copy(alpha = 0.55f),
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ZoomIn,
+                            contentDescription = "Zoom poster",
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Zoom",
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(16.dp))
+
+            if (showFullPoster) {
+                FullScreenPosterDialog(
+                    bitmap = bitmap,
+                    title = show.title,
+                    onDismiss = { showFullPoster = false }
+                )
+            }
         }
 
         Text(
@@ -901,6 +1022,81 @@ private fun DetailIconRow(icon: ImageVector, label: String, value: String) {
     }
 }
 
+@Composable
+private fun FullScreenPosterDialog(
+    bitmap: Bitmap,
+    title: String,
+    onDismiss: () -> Unit
+) {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF0D0D10))
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onDoubleTap = {
+                            if (scale > 1.2f) {
+                                scale = 1f
+                                offset = Offset.Zero
+                            } else {
+                                scale = 2.4f
+                            }
+                        }
+                    )
+                }
+                .pointerInput(Unit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val newScale = (scale * zoom).coerceIn(1f, 4f)
+                        scale = newScale
+                        offset = if (newScale > 1f) {
+                            Offset(
+                                x = (offset.x + pan.x).coerceIn(-600f * newScale, 600f * newScale),
+                                y = (offset.y + pan.y).coerceIn(-900f * newScale, 900f * newScale)
+                            )
+                        } else {
+                            Offset.Zero
+                        }
+                    }
+                }
+        ) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = title,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale,
+                        translationX = offset.x,
+                        translationY = offset.y
+                    )
+            )
+
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50))
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Close poster",
+                    tint = Color.White
+                )
+            }
+        }
+    }
+}
+
 private fun dialPhone(context: Context, phone: String) {
     val clean = phone.filter { it.isDigit() || it == '+' }
     context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")))
@@ -913,12 +1109,12 @@ private fun openMaps(context: Context, venue: String) {
 
 private fun shareShow(context: Context, show: TiatrShow) {
     val text = buildString {
-        append("${show.title}\n")
-        if (!show.director.isNullOrBlank()) append("Director: ${show.director}\n")
-        append("When: ${TiatrRepository.formatDisplayDate(show.date)}")
-        if (!show.time.isNullOrBlank()) append(" at ${show.time}")
-        append("\nWhere: ${show.venue}\n")
-        if (!show.bookingPhone.isNullOrBlank()) append("Tickets: ${show.bookingPhone}")
+        append("🎭 *${show.title}*\n")
+        if (!show.director.isNullOrBlank()) append("🎬 Directed by ${show.director}\n")
+        append("📅 ${TiatrRepository.formatDisplayDate(show.date)}")
+        if (!show.time.isNullOrBlank()) append(" • ${show.time}")
+        append("\n📍 ${show.venue}")
+        if (!show.bookingPhone.isNullOrBlank()) append("\n🎟️ Tickets: ${show.bookingPhone}")
     }
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"

@@ -27,6 +27,11 @@ data class ScheduleResult(
     val fromRemoteApi: Boolean
 )
 
+data class AppUpdateInfo(
+    val latestTag: String,
+    val downloadUrl: String
+)
+
 object TiatrRepository {
 
     /**
@@ -35,6 +40,8 @@ object TiatrRepository {
      */
     const val BASE_API_URL = "https://nazufernandes.github.io/amcho-tiatr"
     const val SCHEDULE_API_URL = "$BASE_API_URL/tiatr_shows_2month.json"
+    const val LATEST_RELEASE_API_URL = "https://api.github.com/repos/nazufernandes/amcho-tiatr/releases/latest"
+    const val LATEST_APK_DOWNLOAD_URL = "https://github.com/nazufernandes/amcho-tiatr/releases/latest/download/AmchoTiatr.apk"
 
     // In-memory LRU cache (~16 MB) for instant scroll & re-render performance
     private val memoryBitmapCache = object : LruCache<String, Bitmap>(16 * 1024 * 1024) {
@@ -270,9 +277,50 @@ object TiatrRepository {
         return isoDate == today || isoDate == yesterday
     }
 
+    fun formatGeneratedAt(raw: String): String? {
+        val clean = raw.trim()
+        if (clean.isEmpty()) return null
+        val inFmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
+        val parsed = runCatching { inFmt.parse(clean.take(19)) }.getOrNull() ?: return null
+        val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val timeFmt = SimpleDateFormat("hh:mm a", Locale.US)
+        val today = dayFmt.format(Calendar.getInstance().time)
+        val parsedDay = dayFmt.format(parsed)
+        return if (parsedDay == today) {
+            "Updated today, ${timeFmt.format(parsed)}"
+        } else {
+            val outFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.US)
+            "Updated ${outFmt.format(parsed)}"
+        }
+    }
+
+    fun checkForAppUpdate(currentVersion: String): AppUpdateInfo? {
+        val json = runCatching { httpGetText(LATEST_RELEASE_API_URL) }.getOrNull() ?: return null
+        val root = runCatching { JSONObject(json) }.getOrNull() ?: return null
+        val tagName = root.optString("tag_name", "").trim()
+        if (tagName.isEmpty() || !isNewerVersion(tagName, currentVersion)) return null
+        return AppUpdateInfo(latestTag = tagName, downloadUrl = LATEST_APK_DOWNLOAD_URL)
+    }
+
+    internal fun isNewerVersion(remoteTag: String, currentVersion: String): Boolean {
+        val remoteParts = remoteTag.trimStart('v', 'V').split('.').mapNotNull { it.toIntOrNull() }
+        val localParts = currentVersion.trimStart('v', 'V').split('.').mapNotNull { it.toIntOrNull() }
+        if (remoteParts.isEmpty() || localParts.isEmpty()) return false
+        val maxLen = maxOf(remoteParts.size, localParts.size)
+        for (i in 0 until maxLen) {
+            val r = remoteParts.getOrElse(i) { 0 }
+            val l = localParts.getOrElse(i) { 0 }
+            if (r > l) return true
+            if (r < l) return false
+        }
+        return false
+    }
+
     private fun httpGetText(urlStr: String): String {
         val conn = URL(urlStr).openConnection() as HttpURLConnection
         conn.requestMethod = "GET"
+        conn.setRequestProperty("User-Agent", "AmchoTiatr-Android")
+        conn.setRequestProperty("Accept", "application/vnd.github+json")
         conn.connectTimeout = 5000
         conn.readTimeout = 5000
         return conn.inputStream.bufferedReader().use { it.readText() }
