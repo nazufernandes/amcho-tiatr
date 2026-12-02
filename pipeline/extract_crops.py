@@ -61,18 +61,8 @@ def _get_rapid_ocr():
     return _RAPID_OCR
 
 
-def run_ocr(image_path: Path) -> str:
-    """Run local RapidOCR (falling back to Windows OCR) on an image file."""
-    try:
-        ocr = _get_rapid_ocr()
-        result, _ = ocr(str(image_path))
-        if result:
-            return "\n".join(str(item[1]) for item in result if len(item) >= 2 and item[1]).strip()
-    except ImportError:
-        pass
-    except Exception:
-        pass
-
+def _run_windows_ocr(image_path: Path) -> str:
+    """Run fast local Windows OCR on an image file."""
     proc = subprocess.run(
         ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR_SCRIPT), str(image_path)],
         capture_output=True,
@@ -82,6 +72,42 @@ def run_ocr(image_path: Path) -> str:
         timeout=20,
     )
     return (proc.stdout or "").strip()
+
+
+def _run_rapid_ocr(image_path: Path) -> str:
+    """Run high-accuracy local RapidOCR (capped at 960px) on an image file."""
+    import numpy as np
+
+    ocr = _get_rapid_ocr()
+    with Image.open(image_path) as im:
+        rgb = im.convert("RGB")
+        rgb.thumbnail((960, 960), Image.LANCZOS)
+        result, _ = ocr(np.asarray(rgb))
+    if result:
+        return "\n".join(str(item[1]) for item in result if len(item) >= 2 and item[1]).strip()
+    return ""
+
+
+def run_ocr(image_path: Path) -> str:
+    """Use fast Windows OCR to pre-filter, then RapidOCR only on tiatr/hall posters."""
+    win_text = _run_windows_ocr(image_path)
+    low = win_text.lower()
+    hints = (
+        "tiatr", "pai hall", "pai tiatrist", "ravindra bhavan",
+        "g.v.n", "gvn", "gomantak vidya",
+    )
+    if win_text and not any(h in low for h in hints):
+        return win_text
+
+    try:
+        rapid_text = _run_rapid_ocr(image_path)
+        if rapid_text:
+            return rapid_text
+    except ImportError:
+        pass
+    except Exception:
+        pass
+    return win_text
 
 
 def detect_venue(text_lower: str) -> tuple[str, str] | None:

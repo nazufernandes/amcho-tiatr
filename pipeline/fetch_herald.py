@@ -220,6 +220,11 @@ def main() -> None:
         action="store_true",
         help="Skip asking to commit & push updates to GitHub",
     )
+    parser.add_argument(
+        "--download-only",
+        action="store_true",
+        help="Download pages and crops only (skip OCR, sync, and push for chat-assisted extraction)",
+    )
     args = parser.parse_args()
     download_crops = not args.no_crops
 
@@ -246,8 +251,12 @@ def main() -> None:
         else:
             fetch_section_page(d, args.pages, section=section, download_crops=download_crops)
 
-        if download_crops:
+        if download_crops and not args.download_only:
             total_added += process_crops_folder(POSTERS_DIR / f"crops_{d}", d)
+
+    if args.download_only:
+        print("\nDownload-only mode complete. Ready for chat-assisted poster review.")
+        return
 
     print(f"\nOCR extracted {total_added} new show(s). Running pipeline sync...")
     sync_and_clean()
