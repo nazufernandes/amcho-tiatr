@@ -32,33 +32,56 @@ MONTH_MAP = {
 }
 
 VENUE_RULES = [
-    (("pai hall", "pai tiatrist", "p.t. margao", "pt margao", "ravindra bhavan margao", "ravindra bhavan, margao"), "Pai Hall, Ravindra Bhavan, Margao", "Salcete"),
-    (("g.v.n", "gvn", "gomantak vidya"), "G.V.N. Hall, Margao", "Salcete"),
+    (("pai hall", "paihall", "pai tiatrist", "paitiatrist", "p.t. margao", "pt margao", "ravindra bhavan margao", "ravindra bhavan, margao", "ravindrabhavanmargao"), "Pai Hall, Ravindra Bhavan, Margao", "Salcete"),
+    (("g.v.n", "gvn", "gvnhall", "gomantak vidya"), "G.V.N. Hall, Margao", "Salcete"),
     (("sanvordem", "curchorem"), "Ravindra Bhavan, Sanvordem", "Sanguem"),
-    (("vasco", "baina", "rb vasco"), "Ravindra Bhavan, Vasco", "Mormugao"),
+    (("vasco", "baina", "rb vasco", "rbvasco"), "Ravindra Bhavan, Vasco", "Mormugao"),
     (("canacona", "r.b. canacona"), "Ravindra Bhavan, Canacona", "Canacona"),
 ]
 
 NOISE_PREFIXES = (
-    "o heraldo", "voice of goa", "booking started", "tickets available",
-    "for online", "for village", "whatsapp", "contact", "thanks to",
+    "o heraldo", "oheraldo", "voice of goa", "voiceofgoa", "booking started", "bookingstarted",
+    "tickets available", "ticketsavailable", "for online", "foronline", "for village", "forvillage",
+    "shows cont", "showscont", "whatsapp", "contact", "thanks to", "thanksto",
     "today", "tomorrow", "sunday", "monday", "tuesday", "wednesday",
-    "thursday", "friday", "saturday", "last show", "last & final",
+    "thursday", "friday", "saturday", "last show", "lastshow", "last & final",
     "thank you audience", "it's a", "its a", "marching towards",
     "now coming", "repeat show", "tiatr", "presents", "with the blessings",
     "all india", "music", "lights", "stage",
 )
 
+_RAPID_OCR = None
+
+
+def _get_rapid_ocr():
+    global _RAPID_OCR
+    if _RAPID_OCR is None:
+        from rapidocr_onnxruntime import RapidOCR
+        _RAPID_OCR = RapidOCR()
+    return _RAPID_OCR
+
 
 def run_ocr(image_path: Path) -> str:
-    """Run local Windows OCR on an image file."""
+    """Run local RapidOCR (falling back to Windows OCR) on an image file."""
+    try:
+        ocr = _get_rapid_ocr()
+        result, _ = ocr(str(image_path))
+        if result:
+            return "\n".join(str(item[1]) for item in result if len(item) >= 2 and item[1]).strip()
+    except ImportError:
+        pass
+    except Exception:
+        pass
+
     proc = subprocess.run(
         ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR_SCRIPT), str(image_path)],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=20,
     )
-    return proc.stdout.strip()
+    return (proc.stdout or "").strip()
 
 
 def detect_venue(text_lower: str) -> tuple[str, str] | None:
@@ -83,17 +106,15 @@ def extract_phones(text: str) -> str | None:
 
 def extract_date_time_pairs(text: str, ref_year: int, ref_month: int) -> list[tuple[str, str]]:
     """Extract (YYYY-MM-DD, HH:MM AM/PM) pairs from OCR text."""
-    pattern = re.compile(
-        r"\b(\d{1,2})(?:st|nd|rd|th)?\s+"
+    date_part = (
+        r"\b(\d{1,2})(?:st|nd|rd|th)?\s*"
         r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
         r"jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
         r"(?:\s*,?\s*(\d{4}))?"
-        r"[\s.\-:@]{1,12}"
-        r"(\d{1,2}[:.]\d{2})\s*([ap]\.?m\.?)",
-        re.IGNORECASE,
     )
-    matches: list[tuple[str, str]] = []
-    for m in pattern.finditer(text):
+    time_part = r"(\d{1,2}[:.]\d{2})\s*([ap]\.?m\.?)"
+
+    def _build_pair(m: re.Match[str]) -> tuple[str, str] | None:
         day = int(m.group(1))
         month = MONTH_MAP[m.group(2).lower()]
         year = int(m.group(3)) if m.group(3) else ref_year
@@ -104,14 +125,28 @@ def extract_date_time_pairs(text: str, ref_year: int, ref_month: int) -> list[tu
         ampm = m.group(5).replace(".", "").upper()
         hh, mm = map(int, raw_time.split(":"))
         if not (1 <= hh <= 12 and 0 <= mm <= 59):
-            continue
-        time_fmt = f"{hh:02d}:{mm:02d} {ampm}"
-
+            return None
         try:
             dt = datetime(year, month, day)
         except ValueError:
-            continue
-        matches.append((dt.strftime("%Y-%m-%d"), time_fmt))
+            return None
+        return dt.strftime("%Y-%m-%d"), f"{hh:02d}:{mm:02d} {ampm}"
+
+    matches: list[tuple[str, str]] = []
+    # First pass: adjacent date + time
+    strict_pat = re.compile(date_part + r"[\s.\-:@]{1,12}" + time_part, re.IGNORECASE)
+    for m in strict_pat.finditer(text):
+        pair = _build_pair(m)
+        if pair and pair not in matches:
+            matches.append(pair)
+
+    # Fallback pass: multi-column posters where OCR reads other text between date and time
+    if not matches:
+        loose_pat = re.compile(date_part + r"[\s\S]{1,100}?" + time_part, re.IGNORECASE)
+        for m in loose_pat.finditer(text):
+            pair = _build_pair(m)
+            if pair and pair not in matches:
+                matches.append(pair)
     return matches
 
 
@@ -127,7 +162,11 @@ def guess_title(ocr_text: str) -> str:
             continue
         if re.search(r"\d{5,}", line):
             continue
-        if re.search(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b", low):
+        if re.search(r"(?:\b|\d(?:st|nd|rd|th)?)(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b", low):
+            continue
+        if re.search(r"\d{1,2}[:.]\d{2}\s*[ap]\.?m", low):
+            continue
+        if re.search(r"^\d+\s*tiatr\b", low) or detect_venue(low) or low in {"margao", "panjim", "vasco", "sanvordem", "canacona", "presents"}:
             continue
         if sum(c.isalpha() for c in line) < 3:
             continue

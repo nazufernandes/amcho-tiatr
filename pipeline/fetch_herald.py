@@ -76,9 +76,11 @@ def detect_header_section(img_bytes: bytes) -> str:
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR_SCRIPT), str(tmp_path)],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=15,
         )
-        return proc.stdout.strip().lower()
+        return (proc.stdout or "").strip().lower()
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -164,6 +166,30 @@ def fetch_section_page(
     return saved
 
 
+def prune_old_posters(keep_days: int = 3) -> int:
+    """Remove raw crops_* folders and herald_* pages older than keep_days."""
+    if not POSTERS_DIR.exists():
+        return 0
+    import shutil
+    from datetime import timedelta
+
+    cutoff = (datetime.now() - timedelta(days=keep_days)).strftime("%Y-%m-%d")
+    removed = 0
+    for item in POSTERS_DIR.iterdir():
+        m = re.search(r"(\d{4}-\d{2}-\d{2})", item.name)
+        if not m:
+            continue
+        if m.group(1) < cutoff:
+            if item.is_dir():
+                shutil.rmtree(item, ignore_errors=True)
+            else:
+                item.unlink(missing_ok=True)
+            removed += 1
+    if removed:
+        print(f"Pruned {removed} old poster item(s) before {cutoff} from {POSTERS_DIR.name}/")
+    return removed
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch O Heraldo drama/news ePaper page")
     parser.add_argument("dates", nargs="*", help="Dates in YYYY-MM-DD (default: today)")
@@ -225,6 +251,7 @@ def main() -> None:
 
     print(f"\nOCR extracted {total_added} new show(s). Running pipeline sync...")
     sync_and_clean()
+    prune_old_posters(keep_days=3)
 
     if not args.no_push:
         ans = input("\nPush updated JSON and thumbnails to GitHub? [y/N]: ").strip().lower()
