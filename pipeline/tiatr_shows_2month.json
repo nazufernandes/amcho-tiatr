@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-02T13:01:44",
+  "generated_at": "2026-12-03T14:23:50",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 17,
+  "total_shows": 18,
   "shows": [
-    {
-      "title": "Dev Nidonk Nam",
-      "director": "Ulhas Tari",
-      "date": "2026-11-27",
-      "time": "07:30 PM",
-      "venue": "G.V.N. Hall, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "9890708774",
-      "ticket_info": "Tickets available at G.V.N. counter",
-      "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
-      "source": "O Heraldo ePaper 27-11-2026 (herald_2026-11-27_p15_sports.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Julia",
       "director": "Inacio Gonsalves",
@@ -190,6 +176,20 @@
       "verified": true
     },
     {
+      "title": "Khori Girestkai",
+      "director": "Agnelo Dias",
+      "date": "2026-12-08",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "7028193548",
+      "ticket_info": "Carmel College PTA & Students' Council; Contact 7028193548 to book passes",
+      "thumbnail": "pipeline/thumbnails/khori-girestkai.jpg",
+      "source": "O Heraldo ePaper 03-12-2026 (80823.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
       "title": "Goem Tem Goy Mhojem",
       "director": "Domnic Fernandes (Kwt)",
       "date": "2026-12-08",
@@ -232,58 +232,16 @@
       "verified": true
     },
     {
-      "title": "Ojeacho Bhar",
-      "director": "Comedian Domnic",
-      "date": "2027-01-03",
+      "title": "Gandhi",
+      "director": "Peter Roshan",
+      "date": "2026-12-28",
       "time": "03:30 PM",
-      "venue": "Ravindra Bhavan, Sanvordem",
-      "taluka": "Sanguem",
-      "booking_phone": "8766605367 / 9890417378 / 8390006683",
-      "ticket_info": "RB Curchorem/Sanvordem; Online booking: 8766605367",
-      "thumbnail": "pipeline/thumbnails/ojeacho-bhar.jpg",
-      "source": "O Heraldo ePaper 20-11-2026 & 22-11-2026",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Ojeacho Bhar",
-      "director": "Comedian Domnic",
-      "date": "2026-12-06",
-      "time": "03:30 PM",
-      "venue": "G.V.N. Hall, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8766605367 / 9890417378 / 8390006683",
-      "ticket_info": "Online booking: 8766605367; Village shows: Roque 9890417378 / Leslie 8390006683",
-      "thumbnail": "pipeline/thumbnails/ojeacho-bhar.jpg",
-      "source": "O Heraldo ePaper 20-11-2026 & 22-11-2026",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Goem Tem Goy Mhojem",
-      "director": "Domnic Fernandes (Kwt)",
-      "date": "2026-12-08",
-      "time": "07:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": null,
-      "ticket_info": "Tickets available at the counter",
-      "thumbnail": "pipeline/thumbnails/goem-tem-goy-mhojem.jpg",
-      "source": "O Heraldo ePaper 15-11-2026 (78036.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Ojeacho Bhar",
-      "director": "Comedian Domnic",
-      "date": "2026-12-20",
-      "time": "03:30 PM",
-      "venue": "Ravindra Bhavan, Canacona",
-      "taluka": "Canacona",
-      "booking_phone": "8766605367 / 9890417378 / 8390006683",
-      "ticket_info": "Online booking: 8766605367; Village shows: Roque 9890417378 / Leslie 8390006683",
-      "thumbnail": "pipeline/thumbnails/ojeacho-bhar.jpg",
-      "source": "O Heraldo ePaper 20-11-2026 & 22-11-2026",
+      "booking_phone": "8888718809 / 9822393408",
+      "ticket_info": "For village shows contact: 8888718809 / 9822393408",
+      "thumbnail": "pipeline/thumbnails/gandhi.jpg",
+      "source": "O Heraldo ePaper 03-12-2026 (80831.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -298,6 +256,34 @@
       "ticket_info": "RB Curchorem/Sanvordem; Online booking: 8766605367",
       "thumbnail": "pipeline/thumbnails/ojeacho-bhar.jpg",
       "source": "O Heraldo ePaper 20-11-2026 & 22-11-2026",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Khori Girestkai",
+      "director": "Agnelo Dias",
+      "date": "2026-12-08",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "7028193548",
+      "ticket_info": "Carmel College PTA & Students' Council; Contact 7028193548 to book passes",
+      "thumbnail": "pipeline/thumbnails/khori-girestkai.jpg",
+      "source": "O Heraldo ePaper 03-12-2026 (80823.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Gandhi",
+      "director": "Peter Roshan",
+      "date": "2026-12-28",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "8888718809 / 9822393408",
+      "ticket_info": "For village shows contact: 8888718809 / 9822393408",
+      "thumbnail": "pipeline/thumbnails/gandhi.jpg",
+      "source": "O Heraldo ePaper 03-12-2026 (80831.jpg)",
       "category": "tiatr",
       "verified": true
     }
