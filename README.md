@@ -13,11 +13,12 @@ A community-built Android app for **South Goa *tiatr* lovers** to discover upcom
 - Enable **Install unknown apps** when prompted by Android to install.
 
 ## Features
-- **South Goa Venues:** Filter shows across **Pai Tiatrist Hall (Ravindra Bhavan, Margao)**, **G.V.N. Hall (Margao)**, **Ravindra Bhavan (Sanvordem)**, and **Ravindra Bhavan (Vasco)** from the top-bar selector.
-- **2-Month Rolling Schedule:** Browse this month's and next month's shows with **Today (*Aiz*)**, **Tomorrow (*Faleam*)**, and **Ongoing (*Chalu Asa*)** status badges.
+- **South Goa Venues:** Filter shows across **Pai Tiatrist Hall (Ravindra Bhavan, Margao)**, **G.V.N. Hall (Margao)**, **Ravindra Bhavan (Sanvordem)**, **Ravindra Bhavan (Vasco)**, and **Ravindra Bhavan (Canacona)** from the top-bar selector.
+- **2-Month Rolling Schedule:** Browse this month's and next month's shows with **Today (*Aiz*)**, **Tomorrow (*Faleam*)**, and **Ongoing (*Chalu Asa*)** status badges, swipe-down **Pull-to-Refresh**, and a **Last Updated** timestamp.
 - **Show Reminders:** Tap the bell icon on any upcoming show to get an offline notification **2 hours before curtain**.
-- **High-Res Poster Previews & Quick Actions:** View full *tiatr* posters, tap to **Call for Tickets**, open **Google Maps**, or **Share** with family and friends.
-- **Dark & Light Mode:** Light Mode by default with persistent theme preference and fast local image caching.
+- **Zoomable Posters & Quick Actions:** Tap any poster for a full-screen **pinch-to-zoom** view, **Call for Tickets** (with poster verification & editable number), open **Google Maps**, or **Share** formatted details to WhatsApp.
+- **Dark & Light Mode:** Light Mode by default with persistent theme preference, fast local image caching, and automatic **in-app update alerts** for new GitHub Releases.
+- **Daily Auto-Updates:** Schedule data updates automatically every morning at **8:30 AM IST** via GitHub Actions + GitHub Pages.
 
 ## Inside the App
 
