@@ -16,12 +16,44 @@ from typing import Any
 
 import requests
 
-GEMINI_MODELS = [
-    os.environ.get("GEMINI_VISION_MODEL", "").strip() or "gemini-2.0-flash",
+PREFERRED_MODELS = [
+    os.environ.get("GEMINI_VISION_MODEL", "").strip(),
     "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
     "gemini-1.5-flash",
+    "gemini-1.5-flash-latest",
 ]
 _WORKING_MODEL: str | None = None
+
+
+def _discover_gemini_models(api_key: str) -> list[str]:
+    """Query /v1beta/models to find generateContent-capable Flash models for this key."""
+    candidates = [m for m in PREFERRED_MODELS if m]
+    try:
+        resp = requests.get(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            params={"key": api_key},
+            timeout=15,
+        )
+        if not resp.ok:
+            print(f"  [Vision models list] HTTP {resp.status_code}: {resp.text[:160]}")
+            return list(dict.fromkeys(candidates))
+        models = resp.json().get("models", [])
+        supported = [
+            m["name"].removeprefix("models/")
+            for m in models
+            if "generateContent" in m.get("supportedGenerationMethods", [])
+        ]
+        flash_models = [m for m in supported if "flash" in m.lower() and "tts" not in m.lower() and "image" not in m.lower()]
+        ordered = [m for m in candidates if m in supported] + [m for m in flash_models if m not in candidates]
+        if ordered:
+            return ordered
+        if supported:
+            return supported[:3]
+    except Exception as exc:
+        print(f"  [Vision models list] {exc}")
+    return list(dict.fromkeys(candidates))
 
 CANONICAL_VENUES: dict[str, str] = {
     "Pai Hall, Ravindra Bhavan, Margao": "Salcete",
@@ -91,25 +123,28 @@ def extract_shows_with_gemini(image_path: Path, date_str: str) -> list[dict[str,
     }
 
     global _WORKING_MODEL
-    models_to_try = [_WORKING_MODEL] if _WORKING_MODEL else list(dict.fromkeys(GEMINI_MODELS))
+    models_to_try = [_WORKING_MODEL] if _WORKING_MODEL else _discover_gemini_models(api_key)
     data = None
-    last_exc: Exception | None = None
+    last_err: str | None = None
     for model_name in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         try:
             resp = requests.post(url, params={"key": api_key}, json=payload, timeout=30)
             if resp.status_code == 404:
+                last_err = f"404 on {model_name}"
                 continue
-            resp.raise_for_status()
+            if not resp.ok:
+                last_err = f"HTTP {resp.status_code} on {model_name}: {resp.text[:180]}"
+                break
             data = resp.json()
             _WORKING_MODEL = model_name
             break
         except Exception as exc:
-            last_exc = exc
+            last_err = str(exc)
             break
 
     if data is None:
-        print(f"  [Vision fallback] {image_path.name}: {last_exc or 'No supported Gemini model found'}")
+        print(f"  [Vision fallback] {image_path.name}: {last_err or 'No supported Gemini model found'}")
         return None
 
     try:
