@@ -43,8 +43,6 @@ Extract only **South Goa** auditorium shows within the active 2-month window (`c
 2. Add or update the show entries in `pipeline/tiatr_shows_2month.json`.
 
 ## Step 5: Sync, Prune & Report
-1. Run `py pipeline/tiatr_pipeline.py` to deduplicate, prune expired shows, and sync to:
-   - `docs/tiatr_shows_2month.json` & `docs/thumbnails/` (live GitHub Pages feed)
-   - `android/app/src/main/assets/tiatr_shows.json` & `android/app/src/main/assets/thumbnails/`
+1. Run `py pipeline/tiatr_pipeline.py` to deduplicate, prune expired shows, and sync to `docs/tiatr_shows_2month.json` & `docs/thumbnails/` (live GitHub Pages feed).
 2. Run `prune_old_posters(3)` from `pipeline/fetch_herald.py` to remove raw `pipeline/posters/` older than 3 days.
 3. Summarize the added/updated shows for the user. **Do not commit or push** until the user confirms (no APK rebuild is required for JSON/thumbnail updates).

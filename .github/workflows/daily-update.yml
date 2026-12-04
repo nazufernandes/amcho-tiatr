@@ -54,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/ pipeline/tiatr_shows_2month.json pipeline/thumbnails/ android/app/src/main/assets/
+          git add docs/ pipeline/tiatr_shows_2month.json pipeline/thumbnails/
           if [ -n "$(git status --porcelain)" ]; then
             git commit -m "Auto-update tiatr schedule ($(date +%Y-%m-%d))"
             git push origin main

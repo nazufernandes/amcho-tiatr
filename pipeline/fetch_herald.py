@@ -266,7 +266,7 @@ def main() -> None:
                 [
                     "git", "add",
                     "docs/", "pipeline/tiatr_shows_2month.json",
-                    "pipeline/thumbnails/", "android/app/src/main/assets/",
+                    "pipeline/thumbnails/",
                 ],
                 cwd=repo_root,
                 check=True,
