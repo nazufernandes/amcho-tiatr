@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from datetime import datetime
@@ -62,7 +63,9 @@ def _get_rapid_ocr():
 
 
 def _run_windows_ocr(image_path: Path) -> str:
-    """Run fast local Windows OCR on an image file."""
+    """Run fast local Windows OCR on an image file (Windows only)."""
+    if os.name != "nt" or not OCR_SCRIPT.exists():
+        return ""
     proc = subprocess.run(
         ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR_SCRIPT), str(image_path)],
         capture_output=True,
@@ -86,6 +89,17 @@ def _run_rapid_ocr(image_path: Path) -> str:
     if result:
         return "\n".join(str(item[1]) for item in result if len(item) >= 2 and item[1]).strip()
     return ""
+
+
+def run_fast_ocr(image_path: Path) -> str:
+    """Cross-platform OCR: fast Windows OCR on Windows, RapidOCR on Linux/macOS."""
+    win_text = _run_windows_ocr(image_path)
+    if win_text:
+        return win_text
+    try:
+        return _run_rapid_ocr(image_path)
+    except Exception:
+        return ""
 
 
 def run_ocr(image_path: Path) -> str:
@@ -234,7 +248,43 @@ def process_crops_folder(crops_dir: Path, date_str: str) -> int:
     }
 
     added = 0
+    candidate_hints = (
+        "tiatr", "pai", "g.v.n", "gvn", "ravindra",
+        "margao", "sanvordem", "vasco", "canacona", "curchorem",
+    )
+    from vision_extract import extract_shows_with_gemini
+
     for crop_path in sorted(crops_dir.glob("*.jpg")):
+        fast_text = run_fast_ocr(crop_path)
+        fast_low = fast_text.lower()
+        if fast_text and not any(h in fast_low for h in candidate_hints):
+            continue
+
+        vision_items = extract_shows_with_gemini(crop_path, date_str)
+        if vision_items is not None:
+            for item in vision_items:
+                slot = (
+                    item["date"],
+                    re.sub(r"\s+", "", item["time"].upper()),
+                    item["venue"].lower(),
+                )
+                if slot in existing_slots:
+                    continue
+                existing_slots.add(slot)
+                thumb_rel = save_clean_thumbnail(crop_path, slugify(item["title"]))
+                shows.append(
+                    {
+                        **item,
+                        "thumbnail": thumb_rel,
+                        "source": f"O Heraldo ePaper {date_str} ({crop_path.name})",
+                        "category": "tiatr",
+                        "verified": True,
+                    }
+                )
+                added += 1
+                print(f"  + Added (Vision): {item['title']} | {item['date']} {item['time']} | {item['venue']}")
+            continue
+
         ocr_text = run_ocr(crop_path)
         low = ocr_text.lower()
         if not ocr_text or "tiatr" not in low and "show" not in low:

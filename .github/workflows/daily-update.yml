@@ -1,0 +1,60 @@
+name: Daily Tiatr Schedule Update
+
+on:
+  schedule:
+    # 03:00 UTC = 08:30 AM IST every day
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-schedule:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install pipeline dependencies
+        run: pip install -r pipeline/requirements.txt
+
+      - name: Fetch today's O Heraldo and update schedule
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -u pipeline/fetch_herald.py --no-push
+
+      - name: Validate updated JSON and thumbnails
+        run: |
+          python -c "
+          import json
+          from pathlib import Path
+          data = json.loads(Path('docs/tiatr_shows_2month.json').read_text(encoding='utf-8'))
+          assert data.get('total_shows', 0) > 0, 'Schedule cannot be empty'
+          for s in data['shows']:
+              thumb = s.get('thumbnail')
+              if thumb:
+                  rel = thumb.removeprefix('pipeline/')
+                  assert Path('docs', rel).exists(), f'Missing thumbnail: docs/{rel}'
+          print(f'Validated {data[\"total_shows\"]} shows cleanly.')
+          "
+
+      - name: Commit and push schedule updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ pipeline/tiatr_shows_2month.json pipeline/thumbnails/ android/app/src/main/assets/
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "Auto-update tiatr schedule ($(date +%Y-%m-%d))"
+            git push origin main
+          else
+            echo "No schedule changes to commit."
+          fi
