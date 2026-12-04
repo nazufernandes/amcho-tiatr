@@ -7,14 +7,17 @@ to local OCR + regex in extract_crops.py if no key is configured or on error.
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import re
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import requests
+from PIL import Image
 
 PREFERRED_MODELS = [
     os.environ.get("GEMINI_VISION_MODEL", "").strip(),
@@ -100,13 +103,23 @@ def _normalize_time(raw_time: str | None) -> str | None:
     return f"{hh:02d}:{mm:02d} {ampm}"
 
 
+def _encode_poster_jpeg(image_path: Path, max_dim: int = 1024) -> str:
+    """Downscale large newspaper crops to <=1024px JPEG for fast, reliable Vision upload."""
+    with Image.open(image_path) as im:
+        rgb = im.convert("RGB")
+        rgb.thumbnail((max_dim, max_dim), Image.LANCZOS)
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=85)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
 def extract_shows_with_gemini(image_path: Path, date_str: str) -> list[dict[str, Any]] | None:
     """Return validated South Goa shows from Gemini Vision, or None on unavailable/error."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         return None
 
-    b64_img = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    b64_img = _encode_poster_jpeg(image_path)
     payload = {
         "contents": [
             {
@@ -126,18 +139,27 @@ def extract_shows_with_gemini(image_path: Path, date_str: str) -> list[dict[str,
     models_to_try = [_WORKING_MODEL] if _WORKING_MODEL else _discover_gemini_models(api_key)
     data = None
     last_err: str | None = None
-    for model_name in models_to_try:
+    for idx, model_name in enumerate(models_to_try):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         try:
-            resp = requests.post(url, params={"key": api_key}, json=payload, timeout=30)
-            if resp.status_code == 404:
-                last_err = f"404 on {model_name}"
-                continue
+            resp = requests.post(url, params={"key": api_key}, json=payload, timeout=45)
+            if resp.status_code in (404, 429, 500, 502, 503, 504):
+                last_err = f"HTTP {resp.status_code} on {model_name}"
+                if idx + 1 < len(models_to_try):
+                    time.sleep(1.5)
+                    continue
+                break
             if not resp.ok:
                 last_err = f"HTTP {resp.status_code} on {model_name}: {resp.text[:180]}"
                 break
             data = resp.json()
             _WORKING_MODEL = model_name
+            break
+        except requests.Timeout as exc:
+            last_err = str(exc)
+            if idx + 1 < len(models_to_try):
+                time.sleep(1.5)
+                continue
             break
         except Exception as exc:
             last_err = str(exc)
