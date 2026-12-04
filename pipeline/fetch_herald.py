@@ -11,6 +11,7 @@ import io
 import re
 import subprocess
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -29,8 +30,8 @@ def _build_session() -> requests.Session:
         total=4,
         connect=4,
         read=4,
-        backoff_factor=0.8,
-        status_forcelist=[500, 502, 503, 504],
+        backoff_factor=1.2,
+        status_forcelist=[429, 500, 502, 503, 504],
     )
     adapter = HTTPAdapter(max_retries=retry)
     session.mount("https://", adapter)
@@ -87,6 +88,8 @@ def fetch_page_payload(date_str: str, page: int) -> tuple[bytes, str] | None:
     try:
         resp = SESSION.get(url, headers=HEADERS_AJAX, timeout=20)
         if resp.status_code != 200:
+            if resp.status_code != 404:
+                print(f"[{date_str}] Page {page} returned HTTP {resp.status_code}")
             return None
         data = resp.json()
         ajax1 = data.get("data", {}).get("result", {}).get("ajax1", "")
@@ -137,6 +140,7 @@ def fetch_section_page(
     saved: list[Path] = []
     for page in candidate_pages:
         payload = fetch_page_payload(date_str, page)
+        time.sleep(0.4)
         if not payload:
             continue
         img_bytes, ajax1 = payload
