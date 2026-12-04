@@ -249,8 +249,8 @@ def process_crops_folder(crops_dir: Path, date_str: str) -> int:
 
     added = 0
     candidate_hints = (
-        "tiatr", "pai", "g.v.n", "gvn", "ravindra",
-        "margao", "sanvordem", "vasco", "canacona", "curchorem",
+        "tiatr", "pai hall", "pai tiatrist", "ravindra bhavan",
+        "g.v.n", "gvn", "gomantak vidya",
     )
     from vision_extract import extract_shows_with_gemini
 
