@@ -71,11 +71,24 @@ object TiatrRepository {
             }
         }
 
-        val assetJson = context.assets.open("tiatr_shows.json")
-            .bufferedReader()
-            .use { it.readText() }
+        val assetJson = runCatching {
+            context.assets.open("tiatr_shows.json")
+                .bufferedReader()
+                .use { it.readText() }
+        }.getOrNull()
+
+        val fallbackSchedule = if (assetJson != null) {
+            runCatching { parseSchedule(assetJson, isRemote = false) }.getOrNull()
+        } else {
+            null
+        } ?: TiatrSchedule(
+            generatedAt = "",
+            targetVenue = "South Goa Auditoriums",
+            windowMonths = emptyList(),
+            shows = emptyList()
+        )
         return ScheduleResult(
-            schedule = parseSchedule(assetJson, isRemote = false),
+            schedule = fallbackSchedule,
             fromRemoteApi = false
         )
     }

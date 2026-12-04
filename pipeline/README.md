@@ -1,6 +1,6 @@
 # Amcho Tiatr — Automated Schedule Pipeline
 
-Fetches O Heraldo ePaper pages, pre-filters *tiatr* poster crops, extracts South Goa shows (via Gemini Vision in cloud automation, local `RapidOCR`/Windows OCR fallback, or chat-assisted review), crops `600px` thumbnails, and syncs `docs/` & Android `assets/`.
+Fetches O Heraldo ePaper pages, pre-filters *tiatr* poster crops, extracts South Goa shows (via Gemini Vision in cloud automation, local `RapidOCR`/Windows OCR fallback, or chat-assisted review), crops `600px` thumbnails, and syncs `docs/` for GitHub Pages.
 
 ---
 
@@ -39,4 +39,4 @@ Fetches O Heraldo ePaper pages, pre-filters *tiatr* poster crops, extracts South
 ## How Each Script Works
 1. **`fetch_herald.py`** scans O Heraldo pages (10–20) with `429` retry + polite `0.4s` pacing, detects `drama`/`sports` headers cross-platform (`run_fast_ocr`: Windows OCR on Windows, `RapidOCR` on Linux), saves crops to `pipeline/posters/crops_<YYYY-MM-DD>/`, and prunes raw `pipeline/posters/` older than **3 days**.
 2. **`extract_crops.py` + `vision_extract.py`** pre-filters crops for *tiatr*/hall keywords, calls Gemini Vision (`<=1024px` JPEG with automatic multi-model fallback on `503`/timeout) when `GEMINI_API_KEY` is set, falls back to local `RapidOCR` + regex if unavailable, and saves trimmed `600px` thumbnails in `pipeline/thumbnails/`.
-3. **`tiatr_pipeline.py`** deduplicates shows, enforces the **5-day past / 2-month window** across South Goa venues (**Pai Hall**, **G.V.N. Margao**, **Sanvordem**, **Vasco**, **Canacona**), deletes unused thumbnails, and syncs everything to `docs/` and `android/app/src/main/assets/`.
+3. **`tiatr_pipeline.py`** deduplicates shows, enforces the **5-day past / 2-month window** across South Goa venues (**Pai Hall**, **G.V.N. Margao**, **Sanvordem**, **Vasco**, **Canacona**), deletes unused thumbnails, and syncs everything to `docs/`.

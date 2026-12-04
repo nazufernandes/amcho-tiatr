@@ -245,18 +245,14 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
                 thumb_file.unlink()
                 removed_thumbs += 1
 
-    # Sync JSON & active thumbnails into GitHub Pages (docs/) and Android assets
-    for target_dir, json_name in (
-        (ANDROID_ASSETS_DIR, "tiatr_shows.json"),
-        (DOCS_DIR, "tiatr_shows_2month.json"),
-    ):
-        target_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(DATA_FILE, target_dir / json_name)
-        thumbs_target = target_dir / "thumbnails"
-        if thumbs_target.exists():
-            shutil.rmtree(thumbs_target)
-        if THUMBS_DIR.exists():
-            shutil.copytree(THUMBS_DIR, thumbs_target)
+    # Sync JSON & active thumbnails into GitHub Pages (docs/)
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(DATA_FILE, DOCS_DIR / "tiatr_shows_2month.json")
+    thumbs_target = DOCS_DIR / "thumbnails"
+    if thumbs_target.exists():
+        shutil.rmtree(thumbs_target)
+    if THUMBS_DIR.exists():
+        shutil.copytree(THUMBS_DIR, thumbs_target)
 
     print(f"Window months      : {sorted(allowed_ym)} (cutoff >= {cutoff_date})")
     print(f"Active Pai Hall    : {len(sorted_shows)} shows")
@@ -266,7 +262,6 @@ def sync_and_clean(fetch_rbm: bool = False, include_non_tiatr: bool = False) -> 
     print(f"Skipped (other)    : {skipped_venue}")
     print(f"Saved              : {DATA_FILE}")
     print(f"Synced GitHub Pages: {DOCS_DIR}")
-    print(f"Synced Android     : {ANDROID_ASSETS_DIR}")
     return payload
 
 
