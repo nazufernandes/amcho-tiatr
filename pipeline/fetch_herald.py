@@ -19,7 +19,7 @@ from PIL import Image
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from extract_crops import process_crops_folder
+from extract_crops import process_crops_folder, run_fast_ocr
 from tiatr_pipeline import sync_and_clean
 
 
@@ -72,15 +72,7 @@ def detect_header_section(img_bytes: bytes) -> str:
     header_crop.save(tmp_path)
 
     try:
-        proc = subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(OCR_SCRIPT), str(tmp_path)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=15,
-        )
-        return (proc.stdout or "").strip().lower()
+        return run_fast_ocr(tmp_path).lower()
     finally:
         tmp_path.unlink(missing_ok=True)
 
