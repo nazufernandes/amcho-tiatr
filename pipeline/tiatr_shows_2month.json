@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T14:23:50",
+  "generated_at": "2026-12-04T11:26:43",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -256,34 +256,6 @@
       "ticket_info": "RB Curchorem/Sanvordem; Online booking: 8766605367",
       "thumbnail": "pipeline/thumbnails/ojeacho-bhar.jpg",
       "source": "O Heraldo ePaper 20-11-2026 & 22-11-2026",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Khori Girestkai",
-      "director": "Agnelo Dias",
-      "date": "2026-12-08",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "7028193548",
-      "ticket_info": "Carmel College PTA & Students' Council; Contact 7028193548 to book passes",
-      "thumbnail": "pipeline/thumbnails/khori-girestkai.jpg",
-      "source": "O Heraldo ePaper 03-12-2026 (80823.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Gandhi",
-      "director": "Peter Roshan",
-      "date": "2026-12-28",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8888718809 / 9822393408",
-      "ticket_info": "For village shows contact: 8888718809 / 9822393408",
-      "thumbnail": "pipeline/thumbnails/gandhi.jpg",
-      "source": "O Heraldo ePaper 03-12-2026 (80831.jpg)",
       "category": "tiatr",
       "verified": true
     }
