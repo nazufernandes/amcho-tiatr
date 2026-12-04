@@ -16,10 +16,12 @@ from typing import Any
 
 import requests
 
-GEMINI_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.5-flash")
-GEMINI_API_URL = (
-    f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-)
+GEMINI_MODELS = [
+    os.environ.get("GEMINI_VISION_MODEL", "").strip() or "gemini-2.0-flash",
+    "gemini-2.5-flash",
+    "gemini-1.5-flash",
+]
+_WORKING_MODEL: str | None = None
 
 CANONICAL_VENUES: dict[str, str] = {
     "Pai Hall, Ravindra Bhavan, Margao": "Salcete",
@@ -88,15 +90,29 @@ def extract_shows_with_gemini(image_path: Path, date_str: str) -> list[dict[str,
         },
     }
 
+    global _WORKING_MODEL
+    models_to_try = [_WORKING_MODEL] if _WORKING_MODEL else list(dict.fromkeys(GEMINI_MODELS))
+    data = None
+    last_exc: Exception | None = None
+    for model_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        try:
+            resp = requests.post(url, params={"key": api_key}, json=payload, timeout=30)
+            if resp.status_code == 404:
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            _WORKING_MODEL = model_name
+            break
+        except Exception as exc:
+            last_exc = exc
+            break
+
+    if data is None:
+        print(f"  [Vision fallback] {image_path.name}: {last_exc or 'No supported Gemini model found'}")
+        return None
+
     try:
-        resp = requests.post(
-            GEMINI_API_URL,
-            params={"key": api_key},
-            json=payload,
-            timeout=30,
-        )
-        resp.raise_for_status()
-        data = resp.json()
         raw_text = (
             data.get("candidates", [{}])[0]
             .get("content", {})
