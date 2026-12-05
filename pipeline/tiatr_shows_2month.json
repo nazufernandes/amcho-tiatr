@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T09:33:29",
+  "generated_at": "2026-12-05T09:53:39",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -79,15 +79,15 @@
     },
     {
       "title": "Thank You Teacher",
-      "director": "Risma Fernandes",
+      "director": "Menino Mario",
       "date": "2026-12-06",
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "7875318648 / 9545318648",
-      "ticket_info": "3rd Repeat Show; Online tickets contact: 7875318648",
+      "ticket_info": "Tickets available at the counter",
       "thumbnail": "pipeline/thumbnails/thank-you-teacher.jpg",
-      "source": "O Heraldo ePaper 22-11-2026 & 29-11-2026",
+      "source": "O Heraldo ePaper 2026-12-05 (81054.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -113,9 +113,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "9822169696 / 8830076618",
-      "ticket_info": "Tickets available at the counter; Book in advance",
+      "ticket_info": "Tickets available at the counter",
       "thumbnail": "pipeline/thumbnails/tuzo-hat-mhojea-khandar.jpg",
-      "source": "O Heraldo ePaper 22-11-2026, 29-11-2026 & 02-12-2026",
+      "source": "O Heraldo ePaper 2026-12-05 (81061.jpg)",
       "category": "tiatr",
       "verified": true
     },
