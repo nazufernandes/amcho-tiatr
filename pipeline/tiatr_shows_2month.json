@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T09:53:39",
+  "generated_at": "2026-12-05T20:11:59",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -31,7 +31,7 @@
       "booking_phone": null,
       "ticket_info": "Tickets available at the counter",
       "thumbnail": "pipeline/thumbnails/public-police-politician.jpg",
-      "source": "O Heraldo ePaper 29-11-2026 & 30-11-2026",
+      "source": "O Heraldo ePaper 2026-12-05 (81057.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -126,10 +126,10 @@
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "7798944546 / 9923033704 / 9075503126",
-      "ticket_info": "Tickets available at the counter; Online booking: 7798944546",
+      "booking_phone": "9923033704 / 9075503126",
+      "ticket_info": "Tickets available at the counter. For online booking: 7798944546",
       "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
-      "source": "O Heraldo ePaper 29-11-2026 & 02-12-2026",
+      "source": "O Heraldo ePaper 2026-12-05 (81058.jpg)",
       "category": "tiatr",
       "verified": true
     },
