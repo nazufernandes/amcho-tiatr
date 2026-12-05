@@ -2,8 +2,10 @@ name: Daily Tiatr Schedule Update
 
 on:
   schedule:
-    # 03:00 UTC = 08:30 AM IST every day
-    - cron: '0 3 * * *'
+    # Off-peak minutes avoid GitHub's :00 UTC cron queue delays/drops
+    # 03:17 UTC = 08:47 AM IST; 05:43 UTC = 11:13 AM IST (backup if morning slot delayed)
+    - cron: '17 3 * * *'
+    - cron: '43 5 * * *'
   workflow_dispatch:
 
 permissions:

@@ -150,11 +150,13 @@ object TiatrRepository {
             val diskDir = File(context.cacheDir, "thumbnails").apply { mkdirs() }
             val diskFile = File(diskDir, "${sha256(pathOrUrl)}.jpg")
 
-            // 2. Disk cache hit
-            if (diskFile.exists()) {
+            // 2. Fresh disk cache hit (re-fetch after 12 hours so updated posters appear)
+            val cacheFresh = diskFile.exists() &&
+                (System.currentTimeMillis() - diskFile.lastModified() < TimeUnit.HOURS.toMillis(12))
+            if (cacheFresh) {
                 runCatching { BitmapFactory.decodeFile(diskFile.absolutePath) }.getOrNull()
             } else {
-                // 3. Download once and persist to disk cache
+                // 3. Download and persist to disk cache (fallback to stale disk cache if offline)
                 runCatching {
                     val conn = URL(pathOrUrl).openConnection() as HttpURLConnection
                     conn.connectTimeout = 5000
@@ -162,7 +164,11 @@ object TiatrRepository {
                     val bytes = conn.inputStream.use { it.readBytes() }
                     diskFile.writeBytes(bytes)
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                }.getOrNull()
+                }.getOrNull() ?: if (diskFile.exists()) {
+                    runCatching { BitmapFactory.decodeFile(diskFile.absolutePath) }.getOrNull()
+                } else {
+                    null
+                }
             }
         } else {
             runCatching {

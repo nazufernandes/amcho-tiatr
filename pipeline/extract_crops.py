@@ -242,12 +242,13 @@ def process_crops_folder(crops_dir: Path, date_str: str) -> int:
         existing_data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     shows: list[dict[str, Any]] = list(existing_data.get("shows", []))
 
-    existing_slots = {
-        (str(s.get("date")), re.sub(r"\s+", "", str(s.get("time") or "").upper()), str(s.get("venue")).lower())
+    existing_by_slot: dict[tuple[str, str, str], dict[str, Any]] = {
+        (str(s.get("date")), re.sub(r"\s+", "", str(s.get("time") or "").upper()), str(s.get("venue")).lower()): s
         for s in shows
     }
 
     added = 0
+    updated = 0
     candidate_hints = (
         "tiatr", "pai hall", "pai tiatrist", "ravindra bhavan",
         "g.v.n", "gvn", "gomantak vidya",
@@ -268,19 +269,35 @@ def process_crops_folder(crops_dir: Path, date_str: str) -> int:
                     re.sub(r"\s+", "", item["time"].upper()),
                     item["venue"].lower(),
                 )
-                if slot in existing_slots:
+                existing = existing_by_slot.get(slot)
+                if existing is not None:
+                    thumb_slug = (
+                        Path(str(existing["thumbnail"])).stem
+                        if existing.get("thumbnail")
+                        else slugify(str(existing.get("title") or item["title"]))
+                    )
+                    existing["thumbnail"] = save_clean_thumbnail(crop_path, thumb_slug)
+                    existing["source"] = f"O Heraldo ePaper {date_str} ({crop_path.name})"
+                    if item.get("director"):
+                        existing["director"] = item["director"]
+                    if item.get("booking_phone"):
+                        existing["booking_phone"] = item["booking_phone"]
+                    if item.get("ticket_info"):
+                        existing["ticket_info"] = item["ticket_info"]
+                    updated += 1
+                    print(f"  ~ Refreshed poster (Vision): {existing.get('title')} | {item['date']} {item['time']}")
                     continue
-                existing_slots.add(slot)
+
                 thumb_rel = save_clean_thumbnail(crop_path, slugify(item["title"]))
-                shows.append(
-                    {
-                        **item,
-                        "thumbnail": thumb_rel,
-                        "source": f"O Heraldo ePaper {date_str} ({crop_path.name})",
-                        "category": "tiatr",
-                        "verified": True,
-                    }
-                )
+                new_show = {
+                    **item,
+                    "thumbnail": thumb_rel,
+                    "source": f"O Heraldo ePaper {date_str} ({crop_path.name})",
+                    "category": "tiatr",
+                    "verified": True,
+                }
+                existing_by_slot[slot] = new_show
+                shows.append(new_show)
                 added += 1
                 print(f"  + Added (Vision): {item['title']} | {item['date']} {item['time']} | {item['venue']}")
             continue
@@ -305,29 +322,38 @@ def process_crops_folder(crops_dir: Path, date_str: str) -> int:
 
         for show_date, show_time in dt_pairs:
             slot = (show_date, re.sub(r"\s+", "", show_time.upper()), venue_name.lower())
-            if slot in existing_slots:
+            existing = existing_by_slot.get(slot)
+            if existing is not None:
+                thumb_slug = (
+                    Path(str(existing["thumbnail"])).stem
+                    if existing.get("thumbnail")
+                    else slugify(str(existing.get("title") or title))
+                )
+                existing["thumbnail"] = save_clean_thumbnail(crop_path, thumb_slug)
+                existing["source"] = f"O Heraldo ePaper {date_str} ({crop_path.name})"
+                updated += 1
+                print(f"  ~ Refreshed poster: {existing.get('title')} | {show_date} {show_time}")
                 continue
-            existing_slots.add(slot)
-            shows.append(
-                {
-                    "title": title,
-                    "director": None,
-                    "date": show_date,
-                    "time": show_time,
-                    "venue": venue_name,
-                    "taluka": taluka,
-                    "booking_phone": phones,
-                    "ticket_info": "Tickets available at the counter",
-                    "thumbnail": thumb_rel,
-                    "source": f"O Heraldo ePaper {date_str} ({crop_path.name})",
-                    "category": "tiatr",
-                    "verified": True,
-                }
-            )
+            new_show = {
+                "title": title,
+                "director": None,
+                "date": show_date,
+                "time": show_time,
+                "venue": venue_name,
+                "taluka": taluka,
+                "booking_phone": phones,
+                "ticket_info": "Tickets available at the counter",
+                "thumbnail": thumb_rel,
+                "source": f"O Heraldo ePaper {date_str} ({crop_path.name})",
+                "category": "tiatr",
+                "verified": True,
+            }
+            existing_by_slot[slot] = new_show
+            shows.append(new_show)
             added += 1
             print(f"  + Added: {title} | {show_date} {show_time} | {venue_name}")
 
-    if added > 0:
+    if added > 0 or updated > 0:
         existing_data["shows"] = shows
         DATA_FILE.write_text(json.dumps(existing_data, indent=2, ensure_ascii=False), encoding="utf-8")
 
