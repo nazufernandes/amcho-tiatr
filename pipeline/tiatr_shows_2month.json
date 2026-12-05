@@ -1,54 +1,12 @@
 {
-  "generated_at": "2026-12-04T17:18:50",
+  "generated_at": "2026-12-05T09:33:29",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 18,
+  "total_shows": 15,
   "shows": [
-    {
-      "title": "Julia",
-      "director": "Inacio Gonsalves",
-      "date": "2026-11-29",
-      "time": "03:15 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8390828673",
-      "ticket_info": "Tickets available at the counter; Online tickets: Peter 8390828673",
-      "thumbnail": "pipeline/thumbnails/julia.jpg",
-      "source": "O Heraldo ePaper 22-11-2026 & 29-11-2026",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Nhesonn",
-      "director": null,
-      "date": "2026-11-29",
-      "time": "03:30 PM",
-      "venue": "G.V.N. Hall, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "9637410160 / 7058808204",
-      "ticket_info": "5th Repeat Show; Tickets available at hall counter",
-      "thumbnail": "pipeline/thumbnails/nhesonn.jpg",
-      "source": "O Heraldo ePaper 29-11-2026 (herald_2026-11-29_p14_drama.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Bessaum Gorjechem",
-      "director": "Lawry Travasso",
-      "date": "2026-11-29",
-      "time": "07:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8390828673",
-      "ticket_info": "Tickets available at the counter; Online tickets: Peter 8390828673",
-      "thumbnail": "pipeline/thumbnails/bessaum-gorjechem.jpg",
-      "source": "O Heraldo ePaper 22-11-2026 & 29-11-2026",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Nachom-ia Kumpasar",
       "director": null,
