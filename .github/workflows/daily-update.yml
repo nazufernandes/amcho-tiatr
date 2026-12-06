@@ -2,10 +2,10 @@ name: Daily Tiatr Schedule Update
 
 on:
   schedule:
-    # Off-peak minutes avoid GitHub's :00 UTC cron queue delays/drops
-    # 03:17 UTC = 08:47 AM IST; 05:43 UTC = 11:13 AM IST (backup if morning slot delayed)
-    - cron: '17 3 * * *'
-    - cron: '43 5 * * *'
+    # Off-peak minutes, shifted earlier so GitHub's queue delay finishes around ~8:00-8:30 AM IST
+    # 02:17 UTC = 07:47 AM IST; 04:43 UTC = 10:13 AM IST (backup)
+    - cron: '17 2 * * *'
+    - cron: '43 4 * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,10 +18,10 @@ jobs:
       TZ: Asia/Kolkata
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
