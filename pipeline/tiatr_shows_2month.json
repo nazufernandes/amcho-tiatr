@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T11:19:59",
+  "generated_at": "2026-12-08T08:32:28",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -7,20 +7,6 @@
   ],
   "total_shows": 19,
   "shows": [
-    {
-      "title": "Nachom-ia Kumpasar",
-      "director": null,
-      "date": "2026-12-02",
-      "time": "07:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "9122387932",
-      "ticket_info": "Tickets available at Ravindra Bhavan",
-      "thumbnail": "pipeline/thumbnails/nachom-ia-kumpasar.jpg",
-      "source": "O Heraldo ePaper 29-11-2026",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Public Police Politician",
       "director": "Comedian Agostinho",
@@ -135,15 +121,15 @@
     },
     {
       "title": "Khori Girestkai",
-      "director": "Agnelo Dias",
+      "director": "Mr. Agnelo Dias",
       "date": "2026-12-08",
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "7028193548",
-      "ticket_info": "Carmel College PTA & Students' Council; Contact 7028193548 to book passes",
+      "ticket_info": "Passes will be available at the venue!",
       "thumbnail": "pipeline/thumbnails/khori-girestkai.jpg",
-      "source": "O Heraldo ePaper 03-12-2026 (80823.jpg)",
+      "source": "O Heraldo ePaper 2026-12-08 (81577.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -157,7 +143,7 @@
       "booking_phone": "9765454228 / 9822379586",
       "ticket_info": "Tickets available at the counter",
       "thumbnail": "pipeline/thumbnails/goem-tem-goy-mhojem.jpg",
-      "source": "O Heraldo ePaper 2026-12-07 (81426.jpg)",
+      "source": "O Heraldo ePaper 2026-12-08 (81576.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -183,9 +169,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "9822148953 / 9552666320",
-      "ticket_info": "Tickets available at the counter; Village shows: 9049032784",
+      "ticket_info": "Online booking cont. Peter: 8390626673",
       "thumbnail": "pipeline/thumbnails/monxachi-axea.jpg",
-      "source": "O Heraldo ePaper 2026-12-06 (81280.jpg)",
+      "source": "O Heraldo ePaper 2026-12-08 (81570.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -200,6 +186,20 @@
       "ticket_info": "Online booking: 8766605367; Village shows: Roque 9890417378 / Leslie 8390006683",
       "thumbnail": "pipeline/thumbnails/ojeacho-bhar.jpg",
       "source": "O Heraldo ePaper 20-11-2026 & 22-11-2026",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "DEV NIDONK NAM",
+      "director": "Ulhas Tari",
+      "date": "2026-12-20",
+      "time": "07:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9923033704 / 9875503126 / 7798944546",
+      "ticket_info": "For online booking: 7798944546",
+      "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
+      "source": "O Heraldo ePaper 2026-12-08 (81566.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -239,9 +239,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "9822583218",
-      "ticket_info": null,
+      "ticket_info": "Tickets at counter",
       "thumbnail": "pipeline/thumbnails/sorop.jpg",
-      "source": "O Heraldo ePaper 2026-12-06 (81269.jpg)",
+      "source": "O Heraldo ePaper 2026-12-08 (81571.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -253,9 +253,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "9822583218",
-      "ticket_info": null,
+      "ticket_info": "Tickets at counter",
       "thumbnail": "pipeline/thumbnails/sorop.jpg",
-      "source": "O Heraldo ePaper 2026-12-06 (81269.jpg)",
+      "source": "O Heraldo ePaper 2026-12-08 (81571.jpg)",
       "category": "tiatr",
       "verified": true
     },
