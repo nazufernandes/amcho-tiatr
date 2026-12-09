@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T08:32:28",
+  "generated_at": "2026-12-09T08:32:31",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -157,7 +157,7 @@
       "booking_phone": "9822182678 / 8390626673",
       "ticket_info": "Village shows contact numbers provided",
       "thumbnail": "pipeline/thumbnails/bessaum-gorjechem.jpg",
-      "source": "O Heraldo ePaper 2026-12-06 (81274.jpg)",
+      "source": "O Heraldo ePaper 2026-12-09 (81743.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -261,7 +261,7 @@
     },
     {
       "title": "NHESONN",
-      "director": "Pascoal D'Costa Palkar",
+      "director": "Pascal D'Costa Palkar",
       "date": "2027-01-16",
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
@@ -269,7 +269,7 @@
       "booking_phone": "9637416160 / 7058808204",
       "ticket_info": null,
       "thumbnail": "pipeline/thumbnails/nhesonn.jpg",
-      "source": "O Heraldo ePaper 2026-12-06 (81276.jpg)",
+      "source": "O Heraldo ePaper 2026-12-09 (81744.jpg)",
       "category": "tiatr",
       "verified": true
     }
