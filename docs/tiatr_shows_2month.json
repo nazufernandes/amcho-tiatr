@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-10T08:32:06",
+  "generated_at": "2026-12-11T08:33:53",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 19,
+  "total_shows": 20,
   "shows": [
-    {
-      "title": "Public Police Politician",
-      "director": "Comedian Agostinho",
-      "date": "2026-12-05",
-      "time": "03:30 PM",
-      "venue": "G.V.N. Hall, Margao",
-      "taluka": "Salcete",
-      "booking_phone": null,
-      "ticket_info": "Tickets available at the counter",
-      "thumbnail": "pipeline/thumbnails/public-police-politician.jpg",
-      "source": "O Heraldo ePaper 2026-12-05 (81057.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Chukloli Avoi",
       "director": "Creto D'Costa",
@@ -157,7 +143,21 @@
       "booking_phone": "9822182678 / 8390626673",
       "ticket_info": "Village shows contact numbers provided",
       "thumbnail": "pipeline/thumbnails/bessaum-gorjechem.jpg",
-      "source": "O Heraldo ePaper 2026-12-09 (81743.jpg)",
+      "source": "O Heraldo ePaper 2026-12-11 (82116.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "0 Heraldo",
+      "director": null,
+      "date": "2026-12-13",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": null,
+      "ticket_info": "Tickets available at the counter",
+      "thumbnail": "pipeline/thumbnails/0-heraldo.jpg",
+      "source": "O Heraldo ePaper 2026-12-11 (82103.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -172,6 +172,20 @@
       "ticket_info": "Online booking cont. Peter: 8390626673",
       "thumbnail": "pipeline/thumbnails/monxachi-axea.jpg",
       "source": "O Heraldo ePaper 2026-12-08 (81570.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "0 Heraldo",
+      "director": null,
+      "date": "2026-12-17",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": null,
+      "ticket_info": "Tickets available at the counter",
+      "thumbnail": "pipeline/thumbnails/0-heraldo.jpg",
+      "source": "O Heraldo ePaper 2026-12-11 (82103.jpg)",
       "category": "tiatr",
       "verified": true
     },
