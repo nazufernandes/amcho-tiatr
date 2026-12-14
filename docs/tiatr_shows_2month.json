@@ -1,40 +1,12 @@
 {
-  "generated_at": "2026-12-13T08:32:32",
+  "generated_at": "2026-12-14T08:33:36",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 18,
+  "total_shows": 16,
   "shows": [
-    {
-      "title": "Khori Girestkai",
-      "director": "Mr. Agnelo Dias",
-      "date": "2026-12-08",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "7028193548",
-      "ticket_info": "Passes will be available at the venue!",
-      "thumbnail": "pipeline/thumbnails/khori-girestkai.jpg",
-      "source": "O Heraldo ePaper 2026-12-08 (81577.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
-    {
-      "title": "Goem Tem Goy Mhojem",
-      "director": "Domnic Fernandes",
-      "date": "2026-12-08",
-      "time": "07:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "9765454228 / 9822379586",
-      "ticket_info": "Tickets available at the counter",
-      "thumbnail": "pipeline/thumbnails/goem-tem-goy-mhojem.jpg",
-      "source": "O Heraldo ePaper 2026-12-08 (81576.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Bessaum Gorjechem",
       "director": "Lawry Travasso",
@@ -65,15 +37,15 @@
     },
     {
       "title": "Mon'xachi Axea",
-      "director": "Com. Sally",
+      "director": "Comedian Sally",
       "date": "2026-12-15",
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "8390626673 / 9822148953 / 9552666320",
-      "ticket_info": "Online booking available",
+      "ticket_info": "Online booking: Peter 8390626673; WhatsApp call: 9822148953 / 9552666320",
       "thumbnail": "pipeline/thumbnails/monxachi-axea.jpg",
-      "source": "O Heraldo ePaper 2026-12-13 (82415.jpg)",
+      "source": "O Heraldo ePaper 2026-12-14 (82544.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -84,10 +56,10 @@
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "8888718809 / 9822393408",
-      "ticket_info": "Tickets available at the counter; Online booking: 8888718809",
+      "booking_phone": "8888718809",
+      "ticket_info": "Tickets available at counter; Online: 8888718809",
       "thumbnail": "pipeline/thumbnails/0-heraldo.jpg",
-      "source": "O Heraldo ePaper 2026-12-13 (82430.jpg)",
+      "source": "O Heraldo ePaper 2026-12-14 (82546.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -141,9 +113,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "9923033704 / 9075503126 / 7798944546",
-      "ticket_info": "Tickets available at the counter; Online booking: 7798944546",
+      "ticket_info": "Tickets available at the counter. For online booking: 7798944546",
       "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
-      "source": "O Heraldo ePaper 2026-12-13 (82425.jpg)",
+      "source": "O Heraldo ePaper 2026-12-14 (82547.jpg)",
       "category": "tiatr",
       "verified": true
     },
