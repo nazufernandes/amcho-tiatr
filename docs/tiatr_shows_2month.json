@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-15T08:32:27",
+  "generated_at": "2026-12-16T08:32:58",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 16,
+  "total_shows": 17,
   "shows": [
     {
       "title": "Bessaum Gorjechem",
@@ -56,10 +56,10 @@
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "8888718809",
+      "booking_phone": "8888718809 / 9822393408",
       "ticket_info": "Tickets available at the counter; Online booking: 8888718809",
       "thumbnail": "pipeline/thumbnails/0-heraldo.jpg",
-      "source": "O Heraldo ePaper 2026-12-15 (82693.jpg)",
+      "source": "O Heraldo ePaper 2026-12-16 (82907.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -106,16 +106,30 @@
       "verified": true
     },
     {
+      "title": "Bessaum Gorjechem",
+      "director": "Lawry Travasso",
+      "date": "2026-12-20",
+      "time": "03:30 PM",
+      "venue": "G.V.N. Hall, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9822182678 / 8390626673",
+      "ticket_info": "Online: Peter 8390626673",
+      "thumbnail": "pipeline/thumbnails/bessaum-gorjechem.jpg",
+      "source": "O Heraldo ePaper 2026-12-16 (82899.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
       "title": "DEV NIDONK NAM",
       "director": "Ulhas Tari",
       "date": "2026-12-20",
       "time": "07:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "9923033704 / 9075503126 / 7798944546",
-      "ticket_info": "Tickets available at the counter. For online booking: 7798944546",
+      "booking_phone": "9823033704 / 9875503126 / 7798944546",
+      "ticket_info": "Tickets available at the counter; Online booking: 7798944546",
       "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
-      "source": "O Heraldo ePaper 2026-12-14 (82547.jpg)",
+      "source": "O Heraldo ePaper 2026-12-16 (82902.jpg)",
       "category": "tiatr",
       "verified": true
     },
