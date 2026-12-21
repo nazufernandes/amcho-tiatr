@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-20T08:32:22",
+  "generated_at": "2026-12-21T08:32:02",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 18,
+  "total_shows": 17,
   "shows": [
-    {
-      "title": "Mon'xachi Axea",
-      "director": "Com. Sally",
-      "date": "2026-12-15",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8390626673 / 9822148953 / 9552666320",
-      "ticket_info": "Online booking cont. Peter: 8390626673; WhatsApp call: 9822148953 / 9552666320",
-      "thumbnail": "pipeline/thumbnails/monxachi-axea.jpg",
-      "source": "O Heraldo ePaper 2026-12-15 (82691.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "0 Heraldo",
       "director": "Peter Roshan",
