@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-22T08:32:53",
+  "generated_at": "2026-12-23T08:33:11",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 17,
+  "total_shows": 16,
   "shows": [
-    {
-      "title": "0 Heraldo",
-      "director": "Peter Roshan",
-      "date": "2026-12-17",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8888718809 / 9822393408",
-      "ticket_info": "Tickets available at the counter; Online booking: 8888718809",
-      "thumbnail": "pipeline/thumbnails/0-heraldo.jpg",
-      "source": "O Heraldo ePaper 2026-12-16 (82907.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Chukloli Avoi",
       "director": "Creto D'Costa",
@@ -121,15 +107,15 @@
     },
     {
       "title": "Mon'xachi Axea",
-      "director": "Sally",
+      "director": "Com. Sally",
       "date": "2026-12-27",
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "9822148953 / 9552666320",
-      "ticket_info": "Online booking started; Cont. Peter: 8390626673",
+      "booking_phone": "8390626673 / 9822148953 / 9552666320",
+      "ticket_info": "Online booking: Peter 8390626673",
       "thumbnail": "pipeline/thumbnails/mon-xachi-axea.jpg",
-      "source": "O Heraldo ePaper 2026-12-20 (83553.jpg)",
+      "source": "O Heraldo ePaper 2026-12-23 (83939.jpg)",
       "category": "tiatr",
       "verified": true
     },
