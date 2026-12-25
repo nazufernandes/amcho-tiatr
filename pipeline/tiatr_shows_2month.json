@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-24T08:33:12",
+  "generated_at": "2026-12-25T08:32:25",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
     "2027-01"
   ],
-  "total_shows": 16,
+  "total_shows": 20,
   "shows": [
-    {
-      "title": "Chukloli Avoi",
-      "director": "Creto D'Costa",
-      "date": "2026-12-19",
-      "time": "03:30 PM",
-      "venue": "G.V.N. Hall, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8669097011",
-      "ticket_info": "Online/Contact: 8669097011",
-      "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
-      "source": "O Heraldo ePaper 2026-12-19 (83353.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Ojeacho Bhar",
       "director": "Comedian Domnic",
@@ -99,9 +85,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "9822169696 / 8830076618 / 9021321945",
-      "ticket_info": "Tickets at the counter; Online tickets cont: Denver mob: 9021321945",
+      "ticket_info": "Tickets at the counter; Online tickets available",
       "thumbnail": "pipeline/thumbnails/tuzo-hat-mhojea-khandar.jpg",
-      "source": "O Heraldo ePaper 2026-12-22 (83771.jpg)",
+      "source": "O Heraldo ePaper 2026-12-25 (84342.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -115,7 +101,7 @@
       "booking_phone": "8390626673 / 9822148953 / 9552666320",
       "ticket_info": "Online booking: Peter 8390626673",
       "thumbnail": "pipeline/thumbnails/mon-xachi-axea.jpg",
-      "source": "O Heraldo ePaper 2026-12-23 (83939.jpg)",
+      "source": "O Heraldo ePaper 2026-12-25 (84341.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -148,6 +134,20 @@
       "verified": true
     },
     {
+      "title": "CHUKLOLI AVOI",
+      "director": "Creto D'Costa",
+      "date": "2027-01-02",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "8669097011",
+      "ticket_info": "For online tickets cont: 8669097011",
+      "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
+      "source": "O Heraldo ePaper 2026-12-25 (84345.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
       "title": "Ojeacho Bhar",
       "director": "Comedian Domnic",
       "date": "2027-01-03",
@@ -162,6 +162,20 @@
       "verified": true
     },
     {
+      "title": "PUBLIC POLICE POLITICIAN",
+      "director": "Comedian Agostinho",
+      "date": "2027-01-03",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": null,
+      "ticket_info": "Tickets available at the counter",
+      "thumbnail": "pipeline/thumbnails/public-police-politician.jpg",
+      "source": "O Heraldo ePaper 2026-12-25 (84346.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
       "title": "Sorop",
       "director": "Menino De Bandar",
       "date": "2027-01-03",
@@ -172,6 +186,20 @@
       "ticket_info": "Tickets at counter",
       "thumbnail": "pipeline/thumbnails/sorop.jpg",
       "source": "O Heraldo ePaper 2026-12-20 (83547.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "Fuddarachi Ranni Hanv Tuji",
+      "director": "Antonette De Maina",
+      "date": "2027-01-05",
+      "time": "03:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": null,
+      "ticket_info": null,
+      "thumbnail": "pipeline/thumbnails/fuddarachi-ranni-hanv-tuji.jpg",
+      "source": "O Heraldo ePaper 2026-12-25 (84350.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -228,6 +256,34 @@
       "ticket_info": null,
       "thumbnail": "pipeline/thumbnails/nhesonn.jpg",
       "source": "O Heraldo ePaper 2026-12-09 (81744.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "CHUKLOLI AVOI",
+      "director": "Creto D'Costa",
+      "date": "2027-01-16",
+      "time": "03:30 PM",
+      "venue": "Ravindra Bhavan, Vasco",
+      "taluka": "Mormugao",
+      "booking_phone": "8669097011",
+      "ticket_info": "For online tickets cont: 8669097011",
+      "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
+      "source": "O Heraldo ePaper 2026-12-25 (84345.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "CHUKLOLI AVOI",
+      "director": "Creto D'Costa",
+      "date": "2027-01-20",
+      "time": "03:30 PM",
+      "venue": "Ravindra Bhavan, Canacona",
+      "taluka": "Canacona",
+      "booking_phone": "8669097011",
+      "ticket_info": "For online tickets cont: 8669097011",
+      "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
+      "source": "O Heraldo ePaper 2026-12-25 (84345.jpg)",
       "category": "tiatr",
       "verified": true
     }
