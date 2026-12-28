@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T08:31:19",
+  "generated_at": "2026-12-28T08:32:58",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -7,20 +7,6 @@
   ],
   "total_shows": 16,
   "shows": [
-    {
-      "title": "LAST CHANCE Goyankhatir",
-      "director": "Rajdeep Naik",
-      "date": "2026-12-22",
-      "time": "07:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "9923415622",
-      "ticket_info": "Tickets at counter / call; Online: www.kalachetanavolvoi.com",
-      "thumbnail": "pipeline/thumbnails/last-chance-goyankhatir.jpg",
-      "source": "O Heraldo ePaper 2026-12-20 (83541.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Tuzo Hat Mhojea Khandar",
       "director": "Roseferns",
@@ -88,6 +74,20 @@
       "ticket_info": "For online tickets cont: 8669097011",
       "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
       "source": "O Heraldo ePaper 2026-12-25 (84345.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "DEV NIDONK NAM",
+      "director": "Ulhas Tari",
+      "date": "2027-01-02",
+      "time": "07:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9923833704 / 9875503126 / 7798944546",
+      "ticket_info": "Tickets available at the counter; Online booking available",
+      "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
+      "source": "O Heraldo ePaper 2026-12-28 (84740.jpg)",
       "category": "tiatr",
       "verified": true
     },
