@@ -1,0 +1,25 @@
+{
+  "name": "Amcho Tiatr",
+  "short_name": "Amcho Tiatr",
+  "description": "Upcoming Konkani tiatr shows, timings, venues, and ticket contacts across South Goa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFBF7",
+  "theme_color": "#9E1B32",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

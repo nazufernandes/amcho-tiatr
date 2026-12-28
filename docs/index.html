@@ -2,18 +2,1075 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amcho Tiatr — API</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Amcho Tiatr — South Goa Tiatr Schedule</title>
+  <meta name="description" content="Discover upcoming Konkani tiatr shows, timings, venues, and ticket contacts across South Goa." />
+  <meta name="theme-color" content="#9E1B32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Amcho Tiatr" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-512.png" />
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; color: #1f242d; background: #fffbf7; }
-    h1 { color: #9e1b32; }
-    code { background: #f3eae3; padding: 2px 6px; border-radius: 4px; }
+    :root {
+      --bg: #FFFBF7;
+      --surface: #FFFFFF;
+      --surface-var: #F5EDE6;
+      --surface-highlight: #FBF1DF;
+      --primary: #9E1B32;
+      --primary-container: #FCE4E8;
+      --on-primary-container: #690C1E;
+      --gold: #B87D14;
+      --text: #1F1A1C;
+      --muted: #6E6266;
+      --border: #E6DCD5;
+      --shadow: 0 8px 24px rgba(31, 26, 28, 0.08);
+    }
+    html.dark {
+      --bg: #121216;
+      --surface: #1B1B21;
+      --surface-var: #26262E;
+      --surface-highlight: #241F16;
+      --primary: #E25B72;
+      --primary-container: #4E1824;
+      --on-primary-container: #FFD9DF;
+      --gold: #E8B84B;
+      --text: #F4EFF0;
+      --muted: #A79FA3;
+      --border: #30303A;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .venue-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .venue-select {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 18px 2px 0;
+      cursor: pointer;
+      outline: none;
+    }
+    .venue-caret {
+      position: absolute;
+      right: 2px;
+      pointer-events: none;
+      color: var(--primary);
+      font-size: 11px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: var(--surface-var); }
+    .icon-btn svg { width: 21px; height: 21px; fill: currentColor; }
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* iOS install banner */
+    .ios-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 9px 14px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .ios-banner.show { display: flex; }
+    .ios-banner button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Search & Chips */
+    .controls {
+      padding: 10px 14px 6px;
+      background: var(--bg);
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 40px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .updated-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding-left: 2px;
+    }
+
+    /* Show list */
+    .list {
+      flex: 1;
+      border-top: 1px solid var(--border);
+    }
+    .show-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      background: transparent;
+    }
+    .show-row.highlight { background: var(--surface-highlight); }
+    .show-row.ended { opacity: 0.56; }
+    .show-row:active { background: var(--surface-var); }
+    .thumb {
+      width: 68px;
+      height: 86px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-var);
+      flex-shrink: 0;
+    }
+    .show-meta { flex: 1; min-width: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      background: var(--gold);
+      color: #1A1405;
+    }
+    .badge.ongoing { background: var(--primary); color: #FFFFFF; }
+    .show-dt {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .show-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .show-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .verified-dot {
+      width: 15px;
+      height: 15px;
+      fill: var(--primary);
+      flex-shrink: 0;
+    }
+    .show-sub {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .earlier-toggle {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-var);
+      color: var(--muted);
+      padding: 13px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .empty-state {
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 16px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+    .btn-block { width: 100%; }
+
+    .footer-note {
+      text-align: center;
+      padding: 18px 16px 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer-note a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+    /* Bottom sheet / modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) {
+      .backdrop { align-items: center; padding: 16px; }
+      .sheet { border-radius: 22px; max-height: 88dvh; }
+    }
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      margin: 0 auto 12px;
+    }
+    .poster-box {
+      position: relative;
+      background: var(--surface-var);
+      border-radius: 14px;
+      overflow: hidden;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      margin-bottom: 14px;
+    }
+    .poster-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .zoom-pill {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .detail-title { font-size: 22px; font-weight: 700; margin: 0 0 3px; }
+    .detail-dir { font-size: 14px; font-weight: 600; color: var(--gold); margin: 0 0 14px; }
+    .detail-line { display: flex; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+    .detail-lbl { font-size: 11.5px; color: var(--muted); }
+    .detail-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+    .detail-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+
+    /* Call verify dialog */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dialog-backdrop.open { display: flex; }
+    .dialog {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .dialog h3 { margin: 0 0 10px; font-size: 18px; }
+    .dialog-poster {
+      width: 100%;
+      height: 170px;
+      object-fit: contain;
+      background: var(--surface-var);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .phone-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      margin: 8px 0 14px;
+    }
+    .dialog-btns { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Fullscreen zoom poster */
+    .zoom-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #0D0D10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 16px;
+    }
+    .zoom-overlay.open { display: flex; }
+    .zoom-overlay img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+      transform-origin: center center;
+    }
+    .zoom-overlay.zoomed img {
+      transform: scale(2.1);
+      cursor: zoom-out;
+    }
+    .zoom-close {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.65);
+      color: #FFFFFF;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 81;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      background: #232024;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <h1>Amcho Tiatr</h1>
-  <p>South Goa Konkani Tiatr schedule — Pai Tiatrist Hall (Margao), G.V.N. Margao, Sanvordem &amp; Vasco.</p>
-  <p><a href="./AmchoTiatr.apk"><strong>Download AmchoTiatr.apk (Android)</strong></a></p>
-  <p>JSON feed: <a href="./tiatr_shows_2month.json"><code>./tiatr_shows_2month.json</code></a></p>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="Amcho Tiatr" />
+          <div>
+            <div class="brand-title">Amcho Tiatr</div>
+            <div class="venue-wrap">
+              <select id="venueSelect" class="venue-select" aria-label="Select Venue"></select>
+              <span class="venue-caret">▼</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="refreshBtn" class="icon-btn" title="Refresh schedule" aria-label="Refresh">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+          <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme"></button>
+        </div>
+      </div>
+    </header>
+
+    <div id="iosBanner" class="ios-banner">
+      <span>Install on iPhone: tap <strong>Share</strong> → <strong>Add to Home Screen</strong></span>
+      <button id="dismissIosBtn" aria-label="Dismiss">×</button>
+    </div>
+
+    <div class="controls">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search tiatr, director, or hall..." />
+        <button id="clearSearchBtn" class="search-clear" aria-label="Clear search">×</button>
+      </div>
+      <div id="monthChips" class="chips-row"></div>
+      <div id="updatedLabel" class="updated-label"></div>
+    </div>
+
+    <main id="showList" class="list"></main>
+
+    <footer class="footer-note">
+      Made for the love of Konkani <em>tiatr</em> •
+      <a href="https://github.com/nazufernandes/amcho-tiatr/releases/latest/download/AmchoTiatr.apk">Get Android APK</a>
+    </footer>
+  </div>
+
+  <!-- Show detail bottom sheet -->
+  <div id="detailBackdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div id="detailSheet" class="sheet"></div>
+  </div>
+
+  <!-- Call verification dialog -->
+  <div id="callBackdrop" class="dialog-backdrop" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <h3>Verify Number</h3>
+      <img id="callPosterImg" class="dialog-poster" alt="" />
+      <div id="callPhoneChips" class="chips-row" style="padding: 2px 0 6px;"></div>
+      <div style="font-size:12.5px;color:var(--muted)">Please verify or edit the number from the poster before calling:</div>
+      <input id="callPhoneInput" class="phone-input" type="tel" />
+      <div class="dialog-btns">
+        <button id="callCancelBtn" class="btn">Cancel</button>
+        <a id="callConfirmBtn" class="btn btn-primary" href="#">Call Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen zoomable poster -->
+  <div id="zoomOverlay" class="zoom-overlay">
+    <button id="zoomCloseBtn" class="zoom-close" aria-label="Close">×</button>
+    <img id="zoomImg" alt="Poster preview" />
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SCHEDULE_URL = "./tiatr_shows_2month.json";
+    const PREF_DARK = "amcho_dark_mode";
+    const PREF_VENUE = "amcho_selected_venue";
+    const PREF_IOS_DISMISSED = "amcho_ios_tip_dismissed";
+    const PREFERRED_VENUES = ["Pai Hall", "GVN Margao", "Sanvordem", "Vasco", "Canacona"];
+
+    let schedule = null;
+    let selectedVenue = localStorage.getItem(PREF_VENUE);
+    if (selectedVenue === null) selectedVenue = "Pai Hall";
+    if (selectedVenue === "__ALL__") selectedVenue = "";
+    let selectedMonth = "";
+    let searchQuery = "";
+    let showEarlierEnded = false;
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      $("themeBtn").innerHTML = dark
+        ? '<svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5h-1v3h2V2h-1zm0 17h-1v3h2v-3h-1zM4.22 5.64l1.42-1.42L7.76 6.34 6.34 7.76 4.22 5.64zm12.02 12.02 1.42-1.42 2.12 2.12-1.42 1.42-2.12-2.12zM2 13h3v-2H2v2zm17 0h3v-2h-3v2zM6.34 16.24l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12zM17.66 4.22l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12z"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>';
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function shortVenue(venue) {
+      const v = (venue || "").toLowerCase();
+      if (v.includes("pai")) return "Pai Hall";
+      if (v.includes("g.v.n") || v.includes("gvn")) return "GVN Margao";
+      if (v.includes("sanvordem")) return "Sanvordem";
+      if (v.includes("vasco")) return "Vasco";
+      if (v.includes("canacona")) return "Canacona";
+      return venue || "South Goa";
+    }
+
+    function thumbUrl(raw) {
+      if (!raw) return "";
+      if (raw.startsWith("http")) return raw;
+      return "./" + raw.replace(/^pipeline\//, "").replace(/^\/+/, "");
+    }
+
+    function parseShowStart(show) {
+      const [y, m, d] = (show.date || "").split("-").map(Number);
+      if (!y || !m || !d) return null;
+      let hh = 19, mm = 30;
+      const match = (show.time || "").match(/(\d{1,2}):(\d{2})\s*([AP]M)/i);
+      if (match) {
+        hh = parseInt(match[1], 10) % 12;
+        if (match[3].toUpperCase() === "PM") hh += 12;
+        mm = parseInt(match[2], 10);
+      }
+      return new Date(y, m - 1, d, hh, mm, 0);
+    }
+
+    function getStatus(show) {
+      const start = parseShowStart(show);
+      if (!start) return "UPCOMING";
+      const now = Date.now();
+      const s = start.getTime();
+      if (now < s) return "UPCOMING";
+      if (now <= s + 3 * 3600 * 1000) return "ONGOING";
+      return "ENDED";
+    }
+
+    function isoLocal(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function dayBadge(isoDate) {
+      const now = new Date();
+      const today = isoLocal(now);
+      const tom = new Date(now);
+      tom.setDate(tom.getDate() + 1);
+      if (isoDate === today) return "Today • Aiz";
+      if (isoDate === isoLocal(tom)) return "Tomorrow • Faleam";
+      return null;
+    }
+
+    function isTodayOrYesterday(isoDate) {
+      const now = new Date();
+      const yest = new Date(now);
+      yest.setDate(yest.getDate() - 1);
+      return isoDate === isoLocal(now) || isoDate === isoLocal(yest);
+    }
+
+    function formatDisplayDate(isoDate) {
+      const [y, m, d] = (isoDate || "").split("-").map(Number);
+      if (!y || !m || !d) return isoDate;
+      return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+        weekday: "short", day: "2-digit", month: "short", year: "numeric"
+      });
+    }
+
+    function formatMonthChip(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    }
+
+    function formatGeneratedAt(raw) {
+      if (!raw) return "";
+      const dt = new Date(raw);
+      if (isNaN(dt.getTime())) return "";
+      const timeStr = dt.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      if (isoLocal(dt) === isoLocal(new Date())) return `Updated today, ${timeStr}`;
+      const dayStr = dt.toLocaleDateString("en-US", { day: "2-digit", month: "short" });
+      return `Updated ${dayStr}, ${timeStr}`;
+    }
+
+    function phoneList(show) {
+      if (!show.booking_phone) return [];
+      return show.booking_phone.split(/[/,;|]/).map((s) => s.trim()).filter((s) => s.replace(/\D/g, "").length >= 6);
+    }
+
+    function visibleMonthChips(sched) {
+      const months = [...(sched.window_months || [])];
+      const now = new Date();
+      if (now.getDate() <= 2) {
+        const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevYm = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`;
+        if ((sched.shows || []).some((s) => (s.date || "").startsWith(prevYm)) && !months.includes(prevYm)) {
+          months.unshift(prevYm);
+        }
+      }
+      return months;
+    }
+
+    function matchesSearch(show, q) {
+      if (!q) return true;
+      return (show.title || "").toLowerCase().includes(q)
+        || (show.director || "").toLowerCase().includes(q)
+        || (show.venue || "").toLowerCase().includes(q);
+    }
+
+    function render() {
+      if (!schedule) return;
+      const shows = schedule.shows || [];
+
+      // Venue select
+      const venues = Array.from(new Set(shows.map((s) => shortVenue(s.venue)))).sort((a, b) => {
+        const ia = PREFERRED_VENUES.indexOf(a), ib = PREFERRED_VENUES.indexOf(b);
+        return (ia >= 0 ? ia : 99) - (ib >= 0 ? ib : 99);
+      });
+      const sel = $("venueSelect");
+      sel.innerHTML = venues.map((v) => `<option value="${v}">${v}</option>`).join("")
+        + `<option value="">All Venues</option>`;
+      sel.value = selectedVenue;
+
+      // Month chips
+      const q = searchQuery.trim().toLowerCase();
+      const venueTotal = shows.filter((s) => !selectedVenue || shortVenue(s.venue) === selectedVenue).length;
+      const chipsHtml = [
+        `<button class="chip ${selectedMonth === "" ? "active" : ""}" data-month="">All (${venueTotal})</button>`,
+        ...visibleMonthChips(schedule).map((ym) => {
+          const cnt = shows.filter((s) => (s.date || "").startsWith(ym) && (!selectedVenue || shortVenue(s.venue) === selectedVenue)).length;
+          return `<button class="chip ${selectedMonth === ym ? "active" : ""}" data-month="${ym}">${formatMonthChip(ym)} (${cnt})</button>`;
+        })
+      ].join("");
+      $("monthChips").innerHTML = chipsHtml;
+      $("monthChips").querySelectorAll(".chip").forEach((btn) => {
+        btn.onclick = () => {
+          const m = btn.dataset.month;
+          selectedMonth = selectedMonth === m ? "" : m;
+          render();
+        };
+      });
+
+      $("updatedLabel").textContent = formatGeneratedAt(schedule.generated_at);
+
+      const filtered = shows.filter((s) =>
+        (!selectedMonth || (s.date || "").startsWith(selectedMonth))
+        && (!selectedVenue || shortVenue(s.venue) === selectedVenue)
+        && matchesSearch(s, q)
+      );
+
+      const listEl = $("showList");
+      if (filtered.length === 0) {
+        const allVenuesMatches = (selectedVenue && q)
+          ? shows.filter((s) => (!selectedMonth || (s.date || "").startsWith(selectedMonth)) && matchesSearch(s, q)).length
+          : 0;
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div>${allVenuesMatches > 0 ? `No matches in ${selectedVenue}.` : "No shows match your filter."}</div>
+            ${allVenuesMatches > 0
+              ? `<button id="switchAllBtn" class="btn">Found ${allVenuesMatches} in All Venues — Tap to show</button>`
+              : (q || selectedMonth ? `<button id="clearFiltersBtn" class="btn">Clear Filters</button>` : "")}
+          </div>
+        `;
+        if ($("switchAllBtn")) {
+          $("switchAllBtn").onclick = () => {
+            selectedVenue = "";
+            localStorage.setItem(PREF_VENUE, "__ALL__");
+            render();
+          };
+        }
+        if ($("clearFiltersBtn")) {
+          $("clearFiltersBtn").onclick = () => {
+            searchQuery = "";
+            selectedMonth = "";
+            $("searchInput").value = "";
+            $("clearSearchBtn").classList.remove("show");
+            render();
+          };
+        }
+        return;
+      }
+
+      const priority = [];
+      const normal = [];
+      const earlier = [];
+      for (const s of filtered) {
+        const st = getStatus(s);
+        if (st === "ONGOING" || (dayBadge(s.date) && st !== "ENDED")) priority.push(s);
+        else if (st !== "ENDED" || isTodayOrYesterday(s.date)) normal.push(s);
+        else earlier.push(s);
+      }
+
+      const rowHtml = (s, idx, ended) => {
+        const st = getStatus(s);
+        const badge = st === "ONGOING" ? "Ongoing • Chalu Asa" : (st !== "ENDED" ? dayBadge(s.date) : null);
+        const sub = [s.director, shortVenue(s.venue)].filter(Boolean).join(" • ");
+        return `
+          <div class="show-row ${badge ? "highlight" : ""} ${ended ? "ended" : ""}" data-idx="${idx}">
+            <img class="thumb" src="${thumbUrl(s.thumbnail)}" alt="${s.title}" loading="lazy" />
+            <div class="show-meta">
+              ${badge ? `<div class="badge ${st === "ONGOING" ? "ongoing" : ""}">${badge}</div>` : ""}
+              <div class="show-dt">${formatDisplayDate(s.date)} • ${s.time || "TBA"}</div>
+              <div class="show-title-row">
+                <div class="show-title">${s.title}</div>
+                ${s.verified ? '<svg class="verified-dot" viewBox="0 0 24 24"><path d="M12 1 9 4.2 4.8 3.6 4.2 7.8 1 10.8l2.2 3.7-.6 4.2 4.2.6L9.8 23l3.7-2.2 4.2.6.6-4.2 3.2-3-2.2-3.7.6-4.2-4.2-.6L12 1zm-1.2 15.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg>' : ""}
+              </div>
+              <div class="show-sub">${sub}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      const primary = [...priority, ...normal];
+      let html = primary.map((s) => rowHtml(s, shows.indexOf(s), getStatus(s) === "ENDED")).join("");
+      if (earlier.length > 0) {
+        html += `<button id="earlierBtn" class="earlier-toggle"><span>Earlier Ended Shows (${earlier.length})</span><span>${showEarlierEnded ? "▲" : "▼"}</span></button>`;
+        if (showEarlierEnded) {
+          html += earlier.map((s) => rowHtml(s, shows.indexOf(s), true)).join("");
+        }
+      }
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll(".show-row").forEach((el) => {
+        el.onclick = () => openDetail(shows[Number(el.dataset.idx)]);
+      });
+      if ($("earlierBtn")) {
+        $("earlierBtn").onclick = () => {
+          showEarlierEnded = !showEarlierEnded;
+          render();
+        };
+      }
+    }
+
+    function downloadIcs(show) {
+      const start = parseShowStart(show);
+      if (!start) return;
+      const end = new Date(start.getTime() + 3 * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, "0");
+      const fmtUtc = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+      const desc = [show.director ? `Directed by ${show.director}` : "", show.ticket_info || "", show.booking_phone ? `Tickets: ${show.booking_phone}` : ""].filter(Boolean).join("\\n");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Amcho Tiatr//South Goa//EN",
+        "BEGIN:VEVENT",
+        `UID:${Date.now()}@amchotiatr`,
+        `DTSTAMP:${fmtUtc(new Date())}`,
+        `DTSTART:${fmtUtc(start)}`,
+        `DTEND:${fmtUtc(end)}`,
+        `SUMMARY:${show.title} (Tiatr)`,
+        `LOCATION:${show.venue}`,
+        `DESCRIPTION:${desc}`,
+        "BEGIN:VALARM",
+        "TRIGGER:-PT2H",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${show.title} starts in 2 hours at ${show.venue}`,
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(show.title || "tiatr").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Calendar event downloaded (with 2h reminder)");
+    }
+
+    function openCallDialog(show, initialPhone) {
+      const phones = phoneList(show);
+      $("callPosterImg").src = thumbUrl(show.thumbnail);
+      $("callPosterImg").style.display = show.thumbnail ? "block" : "none";
+      const input = $("callPhoneInput");
+      input.value = initialPhone;
+
+      const updateHref = () => {
+        const clean = input.value.replace(/[^\d+]/g, "");
+        $("callConfirmBtn").href = clean ? `tel:${clean}` : "#";
+      };
+      updateHref();
+      input.oninput = updateHref;
+
+      const chipsEl = $("callPhoneChips");
+      chipsEl.innerHTML = phones.length > 1
+        ? phones.map((p) => `<button class="chip ${p === initialPhone ? "active" : ""}" data-phone="${p}">${p}</button>`).join("")
+        : "";
+      chipsEl.querySelectorAll(".chip").forEach((c) => {
+        c.onclick = () => {
+          input.value = c.dataset.phone;
+          chipsEl.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === c));
+          updateHref();
+        };
+      });
+
+      $("callBackdrop").classList.add("open");
+    }
+
+    function openDetail(show) {
+      const phones = phoneList(show);
+      const isApple = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+      const mapsUrl = isApple
+        ? `https://maps.apple.com/?q=${encodeURIComponent(show.venue)}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(show.venue)}`;
+      const ended = getStatus(show) === "ENDED";
+
+      $("detailSheet").innerHTML = `
+        <div class="sheet-handle"></div>
+        ${show.thumbnail ? `
+          <div id="posterZoomTrigger" class="poster-box">
+            <img src="${thumbUrl(show.thumbnail)}" alt="${show.title}" />
+            <span class="zoom-pill">Tap to Zoom</span>
+          </div>` : ""}
+        <h2 class="detail-title">${show.title}</h2>
+        ${show.director ? `<div class="detail-dir">Directed by ${show.director}</div>` : ""}
+        <div class="detail-line"><div>📅</div><div><div class="detail-lbl">Date & Time</div><div>${formatDisplayDate(show.date)} • ${show.time || "TBA"}</div></div></div>
+        <div class="detail-line"><div>📍</div><div><div class="detail-lbl">Venue</div><div>${show.venue}</div></div></div>
+        ${show.ticket_info ? `<div class="detail-line"><div>🎟️</div><div><div class="detail-lbl">Tickets</div><div>${show.ticket_info}</div></div></div>` : ""}
+        <div class="detail-actions">
+          ${!ended ? `<button id="addCalBtn" class="btn btn-block">🔔 Add to Calendar (2h Reminder)</button>` : ""}
+          ${!ended ? phones.map((p) => `<button class="btn btn-primary btn-block call-trigger" data-phone="${p}">📞 Call for Tickets (${p})</button>`).join("") : ""}
+          <div class="detail-row2">
+            <a class="btn" href="${mapsUrl}" target="_blank" rel="noopener">📍 Maps</a>
+            <button id="shareShowBtn" class="btn">🔗 Share</button>
+          </div>
+        </div>
+      `;
+
+      if ($("posterZoomTrigger")) {
+        $("posterZoomTrigger").onclick = () => {
+          $("zoomImg").src = thumbUrl(show.thumbnail);
+          $("zoomOverlay").classList.remove("zoomed");
+          $("zoomOverlay").classList.add("open");
+        };
+      }
+      if ($("addCalBtn")) $("addCalBtn").onclick = () => downloadIcs(show);
+      $("detailSheet").querySelectorAll(".call-trigger").forEach((btn) => {
+        btn.onclick = () => openCallDialog(show, btn.dataset.phone);
+      });
+      $("shareShowBtn").onclick = async () => {
+        const text = [
+          `🎭 *${show.title}*`,
+          show.director ? `🎬 Directed by ${show.director}` : "",
+          `📅 ${formatDisplayDate(show.date)}${show.time ? ` • ${show.time}` : ""}`,
+          `📍 ${show.venue}`,
+          show.booking_phone ? `🎟️ Tickets: ${show.booking_phone}` : ""
+        ].filter(Boolean).join("\n");
+        if (navigator.share) {
+          try { await navigator.share({ title: show.title, text }); return; } catch {}
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      };
+
+      $("detailBackdrop").classList.add("open");
+    }
+
+    async function loadSchedule(userInitiated = false) {
+      $("refreshBtn").classList.add("spin");
+      try {
+        const res = await fetch(`${SCHEDULE_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const prev = schedule?.generated_at;
+        schedule = data;
+        localStorage.setItem("amcho_cached_schedule", JSON.stringify(data));
+        render();
+        if (userInitiated) {
+          showToast(prev && prev === data.generated_at ? "Listing is up to date" : `Listing updated (${(data.shows || []).length} shows)`);
+        }
+      } catch {
+        const cached = localStorage.getItem("amcho_cached_schedule");
+        if (cached && !schedule) {
+          schedule = JSON.parse(cached);
+          render();
+        }
+        if (userInitiated) showToast("Offline — showing cached listing");
+      } finally {
+        $("refreshBtn").classList.remove("spin");
+      }
+    }
+
+    // Init
+    let darkMode = localStorage.getItem(PREF_DARK) === "true";
+    applyTheme(darkMode);
+    $("themeBtn").onclick = () => {
+      darkMode = !darkMode;
+      localStorage.setItem(PREF_DARK, String(darkMode));
+      applyTheme(darkMode);
+    };
+    $("venueSelect").onchange = (e) => {
+      selectedVenue = e.target.value;
+      localStorage.setItem(PREF_VENUE, selectedVenue || "__ALL__");
+      render();
+    };
+    $("refreshBtn").onclick = () => loadSchedule(true);
+    $("searchInput").oninput = (e) => {
+      searchQuery = e.target.value;
+      $("clearSearchBtn").classList.toggle("show", searchQuery.length > 0);
+      render();
+    };
+    $("clearSearchBtn").onclick = () => {
+      searchQuery = "";
+      $("searchInput").value = "";
+      $("clearSearchBtn").classList.remove("show");
+      render();
+    };
+    $("detailBackdrop").onclick = (e) => {
+      if (e.target === $("detailBackdrop")) $("detailBackdrop").classList.remove("open");
+    };
+    $("callCancelBtn").onclick = () => $("callBackdrop").classList.remove("open");
+    $("callBackdrop").onclick = (e) => {
+      if (e.target === $("callBackdrop")) $("callBackdrop").classList.remove("open");
+    };
+    $("zoomCloseBtn").onclick = () => $("zoomOverlay").classList.remove("open");
+    $("zoomImg").onclick = () => $("zoomOverlay").classList.toggle("zoomed");
+
+    // iOS Safari Add to Home Screen tip
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (isIos && !isStandalone && !localStorage.getItem(PREF_IOS_DISMISSED)) {
+      $("iosBanner").classList.add("show");
+    }
+    $("dismissIosBtn").onclick = () => {
+      $("iosBanner").classList.remove("show");
+      localStorage.setItem(PREF_IOS_DISMISSED, "1");
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    loadSchedule(false);
+  </script>
 </body>
 </html>
