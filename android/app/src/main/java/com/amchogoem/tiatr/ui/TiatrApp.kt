@@ -135,7 +135,7 @@ fun TiatrApp(
     var result by remember { mutableStateOf<ScheduleResult?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var selectedMonth by remember { mutableStateOf<String?>(null) }
-    var selectedVenue by remember { mutableStateOf<String?>("Pai Hall") }
+    var selectedVenue by remember { mutableStateOf(TiatrRepository.getSelectedVenue(context)) }
     var venueMenuExpanded by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedShow by remember { mutableStateOf<TiatrShow?>(null) }
@@ -297,6 +297,7 @@ fun TiatrApp(
                                             text = { Text(venueLabel) },
                                             onClick = {
                                                 selectedVenue = venueLabel
+                                                TiatrRepository.setSelectedVenue(context, venueLabel)
                                                 venueMenuExpanded = false
                                             }
                                         )
@@ -305,6 +306,7 @@ fun TiatrApp(
                                         text = { Text("All Venues") },
                                         onClick = {
                                             selectedVenue = null
+                                            TiatrRepository.setSelectedVenue(context, null)
                                             venueMenuExpanded = false
                                         }
                                     )
@@ -405,6 +407,16 @@ fun TiatrApp(
                 leadingIcon = {
                     Icon(Icons.Rounded.Search, contentDescription = null)
                 },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Clear search"
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp)
             )
@@ -482,17 +494,60 @@ fun TiatrApp(
                         }
                     }
                     filteredShows.isEmpty() -> {
+                        val allVenuesMatchCount = remember(schedule, selectedMonth, searchQuery, selectedVenue) {
+                            if (selectedVenue == null || searchQuery.isBlank()) {
+                                0
+                            } else {
+                                val q = searchQuery.trim().lowercase()
+                                schedule?.shows.orEmpty().count { show ->
+                                    val matchesMonth = selectedMonth == null || show.yearMonth == selectedMonth
+                                    val matchesQuery = show.title.lowercase().contains(q) ||
+                                        (show.director?.lowercase()?.contains(q) == true) ||
+                                        show.venue.lowercase().contains(q)
+                                    matchesMonth && matchesQuery
+                                }
+                            }
+                        }
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState()),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = "No shows match your filter.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyLarge
-                            )
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.padding(horizontal = 24.dp)
+                            ) {
+                                Text(
+                                    text = if (allVenuesMatchCount > 0 && selectedVenue != null) {
+                                        "No matches in $selectedVenue."
+                                    } else {
+                                        "No shows match your filter."
+                                    },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                if (allVenuesMatchCount > 0) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            selectedVenue = null
+                                            TiatrRepository.setSelectedVenue(context, null)
+                                        }
+                                    ) {
+                                        Text("Found $allVenuesMatchCount in All Venues — Tap to show")
+                                    }
+                                } else if (searchQuery.isNotBlank() || selectedMonth != null) {
+                                    TextButton(
+                                        onClick = {
+                                            searchQuery = ""
+                                            selectedMonth = null
+                                        }
+                                    ) {
+                                        Text("Clear Filters")
+                                    }
+                                }
+                            }
                         }
                     }
                     else -> {
@@ -916,6 +971,7 @@ private fun TiatrDetailSheet(
         }
 
         editablePhone?.let { phone ->
+            val phoneOptions = remember(show) { show.phoneNumbers() }
             AlertDialog(
                 onDismissRequest = { editablePhone = null },
                 icon = { Icon(Icons.Rounded.Call, contentDescription = null) },
@@ -933,6 +989,17 @@ private fun TiatrDetailSheet(
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                             )
+                        }
+                        if (phoneOptions.size > 1) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(phoneOptions) { option ->
+                                    FilterChip(
+                                        selected = phone == option,
+                                        onClick = { editablePhone = option },
+                                        label = { Text(option) }
+                                    )
+                                }
+                            }
                         }
                         Text(
                             text = "Please verify or edit the number from the poster before calling:",

@@ -283,9 +283,25 @@ object TiatrRepository {
         prefs.edit().putStringSet(KEY_REMINDERS, updated).apply()
     }
 
+    fun getSelectedVenue(context: Context): String? {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_SELECTED_VENUE)) return "Pai Hall"
+        val saved = prefs.getString(KEY_SELECTED_VENUE, null)
+        return if (saved == VENUE_ALL_SENTINEL) null else saved
+    }
+
+    fun setSelectedVenue(context: Context, venue: String?) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SELECTED_VENUE, venue ?: VENUE_ALL_SENTINEL)
+            .apply()
+    }
+
     private const val PREFS_NAME = "amcho_tiatr_prefs"
     private const val KEY_DARK_MODE = "dark_mode"
     private const val KEY_REMINDERS = "reminded_shows"
+    private const val KEY_SELECTED_VENUE = "selected_venue"
+    private const val VENUE_ALL_SENTINEL = "__ALL_VENUES__"
 
     fun isTodayOrYesterday(isoDate: String, nowMillis: Long = System.currentTimeMillis()): Boolean {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
