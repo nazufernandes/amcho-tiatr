@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T08:32:58",
+  "generated_at": "2026-12-29T08:31:51",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -135,15 +135,15 @@
     },
     {
       "title": "Fuddarachi Ranni Hanv Tuji",
-      "director": "Antonette De Maina",
+      "director": "Antoinette de Maina",
       "date": "2027-01-05",
       "time": "03:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": null,
-      "ticket_info": null,
+      "ticket_info": "Tickets available at the counter from today, 29th Dec",
       "thumbnail": "pipeline/thumbnails/fuddarachi-ranni-hanv-tuji.jpg",
-      "source": "O Heraldo ePaper 2026-12-25 (84350.jpg)",
+      "source": "O Heraldo ePaper 2026-12-29 (84962.jpg)",
       "category": "tiatr",
       "verified": true
     },
