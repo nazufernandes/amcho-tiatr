@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T08:31:51",
+  "generated_at": "2026-12-30T08:32:14",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2026-12",
@@ -84,10 +84,10 @@
       "time": "07:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "9923833704 / 9875503126 / 7798944546",
-      "ticket_info": "Tickets available at the counter; Online booking available",
+      "booking_phone": "9923033704 / 9875503126 / 7798944546",
+      "ticket_info": "Tickets available at the counter. For online booking: 7798944546",
       "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
-      "source": "O Heraldo ePaper 2026-12-28 (84740.jpg)",
+      "source": "O Heraldo ePaper 2026-12-30 (85101.jpg)",
       "category": "tiatr",
       "verified": true
     },
