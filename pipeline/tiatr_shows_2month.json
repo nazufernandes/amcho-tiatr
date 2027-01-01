@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-31T08:31:11",
+  "generated_at": "2027-01-01T08:32:01",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
-    "2026-12",
-    "2027-01"
+    "2027-01",
+    "2027-02"
   ],
-  "total_shows": 16,
+  "total_shows": 15,
   "shows": [
-    {
-      "title": "Tuzo Hat Mhojea Khandar",
-      "director": "Roseferns",
-      "date": "2026-12-26",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "9822169696 / 8830076618 / 9021321945",
-      "ticket_info": "Tickets at the counter; Online: Denver 9021321945",
-      "thumbnail": "pipeline/thumbnails/tuzo-hat-mhojea-khandar.jpg",
-      "source": "O Heraldo ePaper 2026-12-26 (84474.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Mon'xachi Axea",
       "director": "Com. Sally",
