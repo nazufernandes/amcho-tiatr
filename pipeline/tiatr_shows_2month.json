@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T08:32:01",
+  "generated_at": "2027-01-02T08:32:09",
   "target_venue": "South Goa Auditoriums",
   "window_months": [
     "2027-01",
@@ -7,20 +7,6 @@
   ],
   "total_shows": 15,
   "shows": [
-    {
-      "title": "Mon'xachi Axea",
-      "director": "Com. Sally",
-      "date": "2026-12-27",
-      "time": "03:30 PM",
-      "venue": "Pai Hall, Ravindra Bhavan, Margao",
-      "taluka": "Salcete",
-      "booking_phone": "8390626673 / 9822148953 / 9552666320",
-      "ticket_info": "Online booking started",
-      "thumbnail": "pipeline/thumbnails/mon-xachi-axea.jpg",
-      "source": "O Heraldo ePaper 2026-12-26 (84473.jpg)",
-      "category": "tiatr",
-      "verified": true
-    },
     {
       "title": "Gandhi",
       "director": "Pete Roshan",
@@ -57,9 +43,9 @@
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
       "booking_phone": "8669097011",
-      "ticket_info": "For online tickets cont: 8669097011",
+      "ticket_info": "Tickets avail. at counter; Online: 8669097011",
       "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
-      "source": "O Heraldo ePaper 2026-12-25 (84345.jpg)",
+      "source": "O Heraldo ePaper 2027-01-02 (85517.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -70,10 +56,10 @@
       "time": "07:30 PM",
       "venue": "Pai Hall, Ravindra Bhavan, Margao",
       "taluka": "Salcete",
-      "booking_phone": "9923033704 / 9875503126 / 7798944546",
-      "ticket_info": "Tickets available at the counter. For online booking: 7798944546",
+      "booking_phone": "7798944546 / 9923033704 / 9075503126",
+      "ticket_info": "Tickets available at the counter",
       "thumbnail": "pipeline/thumbnails/dev-nidonk-nam.jpg",
-      "source": "O Heraldo ePaper 2026-12-30 (85101.jpg)",
+      "source": "O Heraldo ePaper 2027-01-02 (85515.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -101,7 +87,7 @@
       "booking_phone": null,
       "ticket_info": "Tickets available at the counter",
       "thumbnail": "pipeline/thumbnails/public-police-politician.jpg",
-      "source": "O Heraldo ePaper 2026-12-25 (84346.jpg)",
+      "source": "O Heraldo ePaper 2027-01-02 (85519.jpg)",
       "category": "tiatr",
       "verified": true
     },
@@ -214,6 +200,20 @@
       "ticket_info": "For online tickets cont: 8669097011",
       "thumbnail": "pipeline/thumbnails/chukloli-avoi.jpg",
       "source": "O Heraldo ePaper 2026-12-25 (84345.jpg)",
+      "category": "tiatr",
+      "verified": true
+    },
+    {
+      "title": "BESSAUM GORJECHEM",
+      "director": "Lawry Travasso",
+      "date": "2027-02-01",
+      "time": "07:30 PM",
+      "venue": "Pai Hall, Ravindra Bhavan, Margao",
+      "taluka": "Salcete",
+      "booking_phone": "9822182678 / 8390626673",
+      "ticket_info": "Tickets at counter / contact numbers",
+      "thumbnail": "pipeline/thumbnails/bessaum-gorjechem.jpg",
+      "source": "O Heraldo ePaper 2027-01-02 (85518.jpg)",
       "category": "tiatr",
       "verified": true
     }
